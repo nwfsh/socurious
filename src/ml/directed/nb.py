@@ -21,7 +21,8 @@ def load_train(path=TRAIN_PATH):
 
 
 def build():
-    return make_pipeline(make_vectorizer(), MultinomialNB(alpha=1.0))
+    # alpha=0.1 picked by nested cv (10/15 outer folds), see docs/directed-ml-progress.txt
+    return make_pipeline(make_vectorizer(), MultinomialNB(alpha=0.1))
 
 
 def cv_predict(model, texts, labels):
