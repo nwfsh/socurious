@@ -1,0 +1,116 @@
+ML CONCEPTS I PICKED UP (directed classifier, ADR 012)
+each one: what it is, then where it showed up in this project
+
+== METRICS ==
+
+accuracy vs macro f1
+  accuracy = % of questions labelled right. misleading when one label dominates:
+  68% of train is general, so "always say general" already gets 0.68 accuracy while learning nothing.
+  macro f1 = f1 per label, then a plain average, so fixable counts as much as general.
+  -> use macro f1 as the main number. accuracy flatters every model here.
+
+precision vs recall
+  precision = of the ones i flagged, how many were right.
+  recall = of the real ones, how many i caught.
+  -> unsalvageable precision matters most (ADR 012), wrongly binning a good question is the costly mistake.
+
+noise floor
+  with 32 fixable questions, getting 1 more right moves fixable recall by ~0.03.
+  -> any gap smaller than ~0.03 between models is noise, dont chase it.
+
+== MODEL TYPES ==
+
+classification vs regression
+  classification predicts a label (general / fixable / unsalvageable).
+  regression predicts a number (eg a price).
+  -> this is a classification problem. "logistic regression" is a classifier despite the name.
+
+naive bayes
+  counts how often each word shows up with each label, multiplies the odds together.
+  assumes every word is independent of the others.
+  alpha = smoothing, how much it trusts rare words. lower alpha = trusts them more = can memorise.
+  fit_prior = whether it leans toward common labels (general) by default.
+
+L1 logistic regression
+  gives each feature a weight per label, adds them up, highest score wins.
+  L1 (a type of regularisation) pushes most weights to exactly 0, so only ~30 of 809 features survive.
+  -> less to memorise = overfits less, and the surviving weights are a readable phrase list
+     (ladies, your partner -> fixable. START_people, who -> unsalvageable).
+  C = how strict the L1 is. small C = more weights zeroed. C=0.3 zeroed too much and broke it.
+  class_weight="balanced" = makes mistakes on rare labels (fixable) cost more.
+
+decision tree
+  a chain of yes/no questions: starts with "people"? -> has "who"? -> unsalvageable.
+
+gradient boosting
+  ~100 small decision trees built one after another, each one trained on what the
+  previous ones still get wrong. final answer = all their votes added up.
+  "gradient" = the maths that measures what's still wrong.
+  only model of the three that can learn COMBINATIONS (START_people AND who).
+  -> it did worst (0.57) and overfit hardest. so combos dont help here, signals work alone.
+
+random forest vs boosting
+  random forest = many trees built independently, then averaged.
+  boosting = trees built in sequence, each fixing the last. usually stronger on sparse text.
+
+== OVERFITTING + HONEST SCORES ==
+
+overfitting
+  the model memorises the training questions instead of learning the pattern.
+  shows up as high train score, much lower score on unseen questions.
+
+train vs validation gap
+  validation = the questions held out in each cv fold, the model never trained on them.
+  small gap = learning. big gap = memorising.
+  -> logreg gap 0.20, nb 0.31, boosting 0.31-0.42.
+
+learning curve
+  plot train + validation score as the model gets more training rows.
+  validation still rising at the end = more labels will help.
+  validation flat = more of the same labels wont help.
+  -> logreg's was still rising at 240 rows, so labelling more is worth it.
+
+validation curve over boosting rounds
+  same idea but x axis = number of trees.
+  -> train kept climbing to 0.99, validation went flat after ~50 trees. extra trees = pure memorising.
+
+hyperparameters + tuning
+  hyperparameters = settings i pick before training (alpha, C), not learned from the data.
+  grid search = try every combo from a small list, keep the best cv score.
+
+overfitting the cv (selection optimism)
+  try enough settings on the same 300 rows and one will score well by luck.
+  the winning score is then a bit too optimistic.
+  -> keep grids small. also why the 0.69 for logreg on one split was really 0.66 averaged over 3.
+
+nested cross-validation
+  cv inside cv. each outer fold tunes settings using ONLY its own training part,
+  then gets scored on data the tuning never saw. gives an honest "tune then train" score.
+  -> honest scores were only 0.01-0.02 below the tuned ones, so tuning barely overfit.
+  -> also showed which settings are stable (alpha=0.1 picked 10/15) vs noise (fit_prior, C flip around).
+
+locked test set, score once
+  the test set is only for the final check. the moment i look at a test score and change
+  anything because of it, the test score stops being honest.
+  -> pick the model on train cv only, then score test.jsonl ONCE at the very end.
+
+== GETTING MORE LABELS ==
+
+active learning
+  the model picks which questions i label next, instead of random.
+  loop: train -> score unlabelled questions -> label the ones it's least sure about -> retrain.
+  standard practice when labelling is slow or expensive.
+
+uncertainty sampling
+  the most common kind of active learning. pick questions where the model is most torn,
+  eg 40% general / 35% fixable / 25% unsalvageable. a question it's 99% sure about teaches it nothing.
+
+sampling bias (active learning's catch)
+  if every new label is a hard edge case, the training set stops looking like real data.
+  fix: mix in random picks, eg ~70% uncertain + ~30% random. the exact ratio is a judgment call, not a rule.
+  side effect: cv scores can DROP after active learning because train got harder, not because the model got worse.
+  the random, untouched test set stays the honest judge.
+
+batch mode
+  label in batches (eg ~50), retrain between batches, instead of one question at a time.
+  standard because retraining after every single label is slow and barely different.
