@@ -12,7 +12,7 @@ done  5. python3 -m src.ml.directed.agreement         kappa = 0.68 (2026-11-10),
 done  6. notebooks/result.ipynb                       scores the old rules (score_rules.py) on test, directed vs general
 done  7. python3 -m src.ml.directed.nb                naive bayes + dummy baseline, 5-fold cv on train, saves models/directed_nb.joblib
 done  8. python3 -m src.ml.directed.logreg          L1 logreg, same features + CV folds as nb.py, saves models/directed_logreg.joblib
-todo  9. boosting                                     same again
+done  9. python3 -m src.ml.directed.boost           boosting (HistGradientBoosting, depth 3, 100 trees), saves models/directed_boost.joblib
 todo 10. pick the best classic model, score it ONCE on test.jsonl vs rules + dummy
 later    python3 -m src.ml.directed.prelabel          llama on test, for the follow-up comparison. freeze the prompt on train first
 
@@ -22,6 +22,8 @@ src/ml/directed/common.py     paths, labels, definitions
 src/ml/directed/features.py   shared features: word 1-3 grams + START_<firstword> + SHAPE_early_comma + SHAPE_group_who
 src/ml/directed/nb.py         naive bayes
 src/ml/directed/logreg.py     L1 logistic regression
+src/ml/directed/boost.py      gradient boosting
+src/ml/directed/curves.py     train vs validation plots (learning curve + boosting by trees)
 src/ml/directed/score_rules.py  old regex rules as a baseline
 data/directed/train.jsonl     300 hand labels, train + cv only
 data/directed/test.jsonl      100 hand labels, LOCKED, final check only
@@ -92,3 +94,24 @@ plan: label more train, but targeted, not random
   - aim for ~100 fixable in train, roughly +200-300 more labels
   - append to train only. test stays these 100 forever so scores stay comparable
   - rerun the learning curve after, if the curve flattens, stop labelling
+
+== BOOSTING + OVERFITTING PLOTS (2026-12-02) ==
+
+boosting, 5-fold cv on train, seed 42:
+  macro f1 0.57, fixable recall 0.12 (4/32), unsalvageable f1 0.67, directed vs general f1 0.71
+  -> weakest of the three models
+
+train vs validation, macro f1 at 240 rows (plots in result.ipynb 2f):
+                 train   val    gap    val still rising?
+  nb             0.96    0.65   0.31   slowly
+  lr             0.88    0.68   0.20   yes, steadily
+  boost          0.88    0.57   0.31   no, flat
+  boost by trees: train climbs to 0.99 by 300 trees, val flat at ~0.57 after ~50
+
+read:
+  - everyone overfits some at 300 rows, lr the least (L1 drops most words)
+  - nb with alpha=0.1 basically memorises train (0.96) but val still beats untuned
+  - boosting overfits hardest and scores lowest. combos (START_people + who) dont help,
+    signals work on their own. answers the ADR 012 boosting question
+  - lr val still climbing at 240 -> more labels will help, do the targeted fixable labelling
+  - leaning lr for step 10: least overfit, top macro f1, readable weights
