@@ -6,10 +6,18 @@
 ## never touches the test pool, and never picks a question already in either pool
 ## no model is used to pick, so the new labels dont favour logreg over the others
 ##
-## usage: python3 -m src.ml.directed.sample_more [--enriched 35] [--random 15] [--dry-run]
+## --fixable-targeted (added 2026-12-04, after batch 2 gave 1 fixable out of 50):
+##   the enriched part only takes questions that LOOK fixable, tagged pool="targeted" so they can be told apart later:
+##     1 word before the early comma ("Ladies,", "Men,")  -> 12 fixable / 5 unsalvageable / 0 general at 300 labels
+##     "guys" used as an address ("you guys", "Guys, ...")  -> guideline: gendered address, at least fixable
+##     "as a man / woman / guy / girl"                      -> guideline case 28
+##   more keyword bias than plain enriched, so the 15 random picks stay
+##
+## usage: python3 -m src.ml.directed.sample_more [--enriched 35] [--random 15] [--fixable-targeted] [--dry-run]
 ## then label them in the app: streamlit run src/ml/directed/app.py -> train mode
 
 import os
+import re
 import argparse
 import random
 import psycopg
@@ -18,14 +26,26 @@ from src.ml.directed.common import (
     ROOT, TEST_POOL_PATH, TRAIN_POOL_PATH,
     passes_format_rules, is_enriched, read_jsonl, append_jsonl,
 )
+from src.ml.directed.features import WORD
 
 load_dotenv(ROOT / ".env")
+
+GUYS_ADDRESS = re.compile(r"(\byou guys\b|^guys\b|\bguys\s*[,?!])", re.IGNORECASE)
+AS_A_GENDER = re.compile(r"\bas an? (man|woman|guy|girl|lady|dude)\b", re.IGNORECASE)
+
+
+def looks_fixable(text):
+    """only used to PICK questions, never to label them"""
+    comma = text.find(",")
+    one_word_address = 0 <= comma <= 40 and len(WORD.findall(text[:comma].lower())) == 1
+    return one_word_address or bool(GUYS_ADDRESS.search(text) or AS_A_GENDER.search(text))
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--enriched", type=int, default=35)
     parser.add_argument("--random", type=int, default=15)
+    parser.add_argument("--fixable-targeted", action="store_true", help="enriched part only takes fixable-looking questions")
     parser.add_argument("--dry-run", action="store_true", help="show what would be added, write nothing")
     args = parser.parse_args()
 
@@ -55,19 +75,22 @@ def main():
     random_picks = eligible[: args.random]
     picked = {q["id"] for q in random_picks}
     enriched_candidates = [q for q in eligible if q["id"] not in picked and is_enriched(q["text"])]
+    if args.fixable_targeted:
+        enriched_candidates = [q for q in enriched_candidates if looks_fixable(q["text"])]
     enriched_picks = enriched_candidates[: args.enriched]
 
     for q in random_picks:
         q["pool"] = "random"
     for q in enriched_picks:
-        q["pool"] = "enriched"
+        q["pool"] = "targeted" if args.fixable_targeted else "enriched"
     new = random_picks + enriched_picks
     for q in new:
         q["batch"] = batch
     rng.shuffle(new)  # mixed, so ur not labelling 35 "men who..." in a row
 
-    print(f"{len(eligible)} unpooled questions pass the format rules, {len(enriched_candidates)} of them enriched")
-    print(f"batch {batch}: {len(random_picks)} random + {len(enriched_picks)} enriched = {len(new)}")
+    print(f"{len(eligible)} unpooled questions pass the format rules, {len(enriched_candidates)} of them {'fixable-looking' if args.fixable_targeted else 'enriched'}")
+    kind = "targeted (fixable-looking)" if args.fixable_targeted else "enriched"
+    print(f"batch {batch}: {len(random_picks)} random + {len(enriched_picks)} {kind} = {len(new)}")
     if args.dry_run:
         for q in new[:10]:
             print(f"  [{q['pool']}] {q['text']}")
