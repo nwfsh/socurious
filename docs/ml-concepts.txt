@@ -96,10 +96,23 @@ locked test set, score once
 
 == GETTING MORE LABELS ==
 
+enriched pool (keyword sampling)
+  pick questions to label using keywords (men, ladies, people who, "X of reddit:") because
+  directed questions are only ~5% of raw. standard when the class u want is rare
+  (eg hate speech datasets were built from hate-word lists, Davidson et al. 2017).
+  the keywords only PICK questions, i still label each one from the guideline.
+  catch: models learn the keywords instead of the concept, and scores look better than real
+  (Wiegand, Ruppenhofer & Kleinbauer 2019). my logreg's top fixable words are literally ladies/woman/women.
+  fixes: mix random picks into every batch, label enriched-but-general ones carefully (theyre the counterexamples),
+  and at the end report test scores on the random part separately, thats the real-world estimate.
+
+
 active learning
   the model picks which questions i label next, instead of random.
   loop: train -> score unlabelled questions -> label the ones it's least sure about -> retrain.
-  standard practice when labelling is slow or expensive.
+  standard since Lewis & Gale 1994, overview in Settles 2009 "Active Learning Literature Survey".
+  BUT gains over random arent guaranteed, and data picked by one model often helps other models less
+  (Lowell, Lipton & Wallace 2019). -> i went with enriched + random sampling instead, no model involved.
 
 uncertainty sampling
   the most common kind of active learning. pick questions where the model is most torn,
