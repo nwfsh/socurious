@@ -14,6 +14,8 @@ done  7. python3 -m src.ml.directed.nb                naive bayes + dummy baseli
 done  8. python3 -m src.ml.directed.logreg          L1 logreg, same features + CV folds as nb.py, saves models/directed_logreg.joblib
 done  9. python3 -m src.ml.directed.boost           boosting (HistGradientBoosting, depth 3, 100 trees), saves models/directed_boost.joblib
 todo 10. pick the best classic model, score it ONCE on test.jsonl vs rules + dummy
+todo 11. python3 -m src.ml.directed.sample_more     add 50 to the train pool (35 enriched + 15 random), label in app train mode, retrain, repeat ~4-6x
+                                                  until ~100 fixable or the logreg val curve flattens. THEN do step 10
 later    python3 -m src.ml.directed.prelabel          llama on test, for the follow-up comparison. freeze the prompt on train first
 
 == FILES ==
@@ -23,6 +25,7 @@ src/ml/directed/features.py   shared features: word 1-3 grams + START_<firstword
 src/ml/directed/nb.py         naive bayes
 src/ml/directed/logreg.py     L1 logistic regression
 src/ml/directed/boost.py      gradient boosting
+src/ml/directed/sample_more.py  adds a labelling batch to the train pool, never touches test
 src/ml/directed/curves.py     train vs validation plots (learning curve + boosting by trees)
 src/ml/directed/score_rules.py  old regex rules as a baseline
 data/directed/train.jsonl     300 hand labels, train + cv only
@@ -115,3 +118,11 @@ read:
     signals work on their own. answers the ADR 012 boosting question
   - lr val still climbing at 240 -> more labels will help, do the targeted fixable labelling
   - leaning lr for step 10: least overfit, top macro f1, readable weights
+
+== MORE LABELS: HOW + WHY (2026-12-04) ==
+
+batches of 50: 35 enriched (group words) + 15 random, from questions in neither pool
+no model picks them (not active learning): AL gains arent guaranteed and picked data favours the picking model
+keyword bias: logreg's top fixable words are the enriched keywords themselves (ladies, woman, women)
+  -> keep random picks in every batch, label enriched-but-general carefully
+  -> at step 10 report test on the random part (~38) separately, its the real-world estimate. small, so note the uncertainty
