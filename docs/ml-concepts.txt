@@ -81,6 +81,27 @@ learning curve
   validation flat = more of the same labels wont help.
   -> logreg's was still rising at 240 rows, so labelling more is worth it.
 
+more data usually REDUCES overfitting (doesnt cause it)
+  overfitting = memorising the training questions. memorising is easy when there are few of them.
+  analogy: 10 practice exam questions -> u can memorise the answers and still fail the real exam.
+  1000 practice questions -> too many to memorise, so u have to actually learn the topic.
+  same for the model: quirks of single questions get outvoted by more data, so the train/val gap usually shrinks.
+
+  what val going up DOES mean: it generalises better to new questions LIKE the ones i labelled.
+  what it DOESNT prove: that it learned the concept (answerability). val comes from the same enriched
+  sampling, so keyword shortcuts ("woman" -> directed) raise val too.
+  -> to check for shortcuts: score the random-pool questions separately, and look at enriched-but-general
+     ones (does it wrongly flag "what's a man's best friend?")
+
+  check gains against noise: one split moves ~0.03 here. logreg val 0.63 -> 0.66 (2026-12-04, one split)
+  is right at that level, so suggestive not proof. confirm with repeated shuffles before calling it a trend.
+
+  what DOES overfit, even with more labels:
+    - re-tuning / trying feature after feature on the same cv (overfitting the cv)
+    - peeking at the test set and changing things because of it
+    - keyword shortcuts (val wont catch these if val shares the keywords)
+  more labels is the main standard fix for memorising, not for shortcuts.
+
 validation curve over boosting rounds
   same idea but x axis = number of trees.
   -> train kept climbing to 0.99, validation went flat after ~50 trees. extra trees = pure memorising.

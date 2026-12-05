@@ -143,3 +143,75 @@ unsalvageable precision unchanged (~0.70)
 also tried SHAPE_group_comma (early comma only after a group word): no gain, dropped
 read: small gains, but all 3 models move the same way. added to features.py, models retrained
 STOP feature experiments now, more ideas on the same cv = overfitting the cv. back to labelling
+
+== BATCH 2 CHECK + TARGETED BATCH 3 (2026-12-04) ==
+
+400 labels (42 fixable). batch 2 gave only 1 fixable out of 50 (batch 1 gave 9)
+repeated 5-fold cv (3 shuffles):  logreg 0.660 (was 0.670 at 347)  boost 0.625 (0.659)  nb 0.619 (0.647)
+  logreg held up best on the harder data, still the pick
+logreg learning curve flat for the first time: val 0.65 at 268 and 320. stopping rule = 2 flat checks in a row
+fixable is the bottleneck and isnt growing, so:
+
+batch 3 is TARGETED: python3 -m src.ml.directed.sample_more --fixable-targeted
+  35 picks only from fixable-looking enriched questions (pool="targeted"):
+    1 word before early comma ("Ladies,") / "guys" as address / "as a man|woman|guy|girl"
+  + the usual 15 random to limit keyword bias
+  more keyword bias than plain enriched, keep that in mind when reading cv after this batch
+  next: label batch 3, rerun the logreg curve. if still flat -> step 10 (score test once)
+
+== AFTER TARGETED BATCH 3 (2026-12-04) ==
+
+batch 3: targeted 35 -> 21 fixable / 9 unsalvageable / 5 general. random 15 -> 2 fixable / 2 unsalvageable / 11 general
+450 labels, 65 fixable (was 42)
+repeated 5-fold cv (3 shuffles):
+                 macro f1        fixable recall   unsalv prec
+  logreg         0.710 +-0.005   0.53 (was 0.37)  0.70
+  boost          0.670           0.44             0.63
+  nb             0.653           0.47             0.59
+logreg curve rising again: val 0.67 -> 0.68 -> 0.71 over the last 3 sizes, gap down to 0.20
+read: the flat step at 400 was fixable starvation, not a ceiling
+caveat: targeted fixable are mostly easy "Ladies,"-style ones, so part of the cv gain is easier questions,
+        not just a better model. the test set (never targeted) is the honest check
+next: alternate targeted and plain batches until ~100 fixable, then step 10
+
+== WHAT METRICS MATTER: MY DECISION (2026-12-04, before scoring test) ==
+
+i'd rather lose some good questions than have weird ones pop up
+  1. general precision = headline (of what's served, how many are truly general)
+  2. fixable precision = second (rewriter only gets what it can fix)
+  3. unsalvageable precision = reported, not optimised anymore (was ADR 012's primary metric)
+serving rule: only serve if P(general) >= 0.8 (curves.SERVE_THRESHOLD), picked on train cv from the PR curve
+recorded in ADR 012 (step 4 progress) + result.ipynb section 4
+
+450 labels, 5-fold cv x 3 shuffles:
+                 AP(general)  gen prec@0.8  good kept@0.8  fixable P  macro f1  accuracy
+  logreg         0.934        0.93          0.81           0.66       0.71      0.81
+  boost          0.935        0.93          0.78           0.58       0.67      0.79
+  nb             0.916        0.90          0.83           0.48       0.65      0.76
+logreg threshold sweep: 0.5 -> 12 weird/100, 94% kept | 0.8 -> 7/100, 81% | 0.9 -> 6/100, 61%
+read: logreg + boost tie on the headline, logreg wins on fixable precision. ~7/100 weird left = confident misses, no-keyword kind
+note: fixed a notebook bug, section 2f's loop overwrote nb's build with boost's. only the new section 4 cells were affected, fixed before recording
+
+== AFTER BATCHES 4 + 5, AND A RELABEL PASS (2026-12-05) ==
+
+batch 4 (plain): enriched 35 -> 20 general / 9 unsalv / 6 fixable. random 15 -> 12 general / 2 fixable / 1 unsure
+batch 5 (targeted): targeted 35 -> 29 fixable / 5 general / 1 unsalv. random 15 -> 12 general / 3 unsalv
+relabel pass (guideline only, no model looked at), 20 train + 1 test changed:
+  - gf/wife/"your woman" -> partner rewords count as fixable (everyone on the app has a partner)
+  - "you guys" as an address -> fixable (guideline already said so, 7 general ones broke it)
+  - rewordable group filters (Halloween, bath fanatics, under-35 men...) -> fixable
+  - test: "Men, be honest: ... girlfriend, wife or female friend" unsalv -> fixable. test still never scored
+549 labels (325 general / 121 fixable / 103 unsalv), always-general = 0.59 acc
+caveat: labels changed AND grew, so the gain below is both, cant split them
+
+5-fold cv x 3 shuffles:
+                 AP(general)  gen prec@0.8  good kept@0.8  gen P/R    fixable P/R  unsalv P/R  macro f1      accuracy
+  logreg         0.922        0.925         0.79           0.87/0.96  0.76/0.70    0.72/0.56   0.757 +-0.008 0.83
+  boost          0.930        0.908         0.74           0.86/0.94  0.71/0.66    0.70/0.56   0.736 +-0.014 0.81
+  nb             0.878        0.885         0.78           0.86/0.84  0.60/0.65    0.59/0.59   0.688 +-0.006 0.75
+logreg threshold sweep: 0.5 -> 12 weird/100, 94% kept | 0.8 -> 7.5/100, 79% | 0.9 -> 5.9/100, 56%
+logreg curve (macro f1 val): 0.59 -> 0.65 -> 0.68 -> 0.73 -> 0.75, gap 0.28 -> 0.16
+read: fixable precision 0.66 -> 0.76 (metric #2, biggest win). general precision flat (0.93 -> 0.925, noise)
+      logreg now beats boost on gen prec@0.8 too. 0.8 threshold still holds
+      the ~7/100 weird left are still the no-keyword kind, more keyword-sampled labels wont fix them
+      fixable target (~100) reached -> freeze train, step 10 next
