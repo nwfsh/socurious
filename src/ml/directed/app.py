@@ -78,6 +78,8 @@ def label_view(mode):
         row = {"id": q["id"], "text": q["text"], "label": label, "labeled_at": datetime.now().isoformat()}
         if "pool" in q:
             row["pool"] = q["pool"]
+        if "batch" in q:
+            row["batch"] = q["batch"]  # which sample_more batch, the original 300 have none
         append_jsonl(out_path, row)
 
     cols = st.columns(len(BUTTONS))
