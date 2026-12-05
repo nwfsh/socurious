@@ -130,7 +130,7 @@ Three classic models, built by hand:
 - Same 5-fold stratified cross-validation on the training split.
 - A held-out test set is locked away and not used for model selection.
 
-**Primary metric:** precision on `unsalvageable`. Wrongly rejecting a good question is the costly error (same reasoning as ADR 004). The decision threshold for that class is tuned upward from the default 0.5 using a precision–recall curve. Low-confidence predictions go to a review queue, not the reject pile.
+**Primary metric:** precision on `unsalvageable`. Wrongly rejecting a good question is the costly error (same reasoning as ADR 004). The decision threshold for that class is tuned upward from the default 0.5 using a precision–recall curve. Low-confidence predictions go to a review queue, not the reject pile. *(Superseded 2026-12-04: see "Primary metric changed" under Step 4 progress.)*
 
 **What happens next:** the best of the three advances as the "classic" contender in a follow-up comparison against a fine-tuned encoder and a prompted LLM (Llama, few-shot), scored on the locked test set. That comparison gets its own ADR.
 
@@ -161,6 +161,14 @@ Repeated 5-fold CV (3 shuffles), 347 labels:
 | Boosting | 0.646 | 0.659 |
 
 Each gain is small, but all three models move the same way, and fixable recall rises (logreg 0.27 → 0.33) with no loss of unsalvageable precision. A sharper variant, early comma only after a known group word, added nothing and was dropped. Feature experiments stop here, since testing more ideas on the same CV starts to overfit it.
+
+**Primary metric changed: a clean feed over keeping every good question (decided 2026-12-04, before scoring the test set).** Thinking through what each mistake looks like in the app changed the priority. A partner getting *"Women, how do you deal with periods at work?"* is a visible failure. A good question silently dropped is not, and there are ~8,500 cleaned questions to spare, even with no new ones coming in now that Reddit RSS is gone (ADR 001). So:
+
+1. **General precision is the headline metric:** of the questions served as-is, how many are truly general.
+2. **Fixable precision is second:** the rewriter should only get questions it can actually fix.
+3. Unsalvageable precision, the original primary metric, is still reported but no longer optimised. Losing good questions is accepted.
+
+**Serving rule:** a question is served only if the model gives P(`general`) ≥ 0.8, and anything below isn't shown. The threshold was picked on train CV (450 labels) from the precision–recall curve for `general`. For L1 logreg at 0.8, weird questions drop from ~12 to ~7 per 100 served on the enriched train mix, and 81% of good questions are kept. Raising it to 0.9 removes ~1 more per 100 but drops another 20% of good questions. The remaining ~7 are directed questions the model is confident are general, mostly without keywords, which a threshold can't fix. On this metric L1 logreg and boosting tie (AP 0.934 vs 0.935). Logreg stays the pick because it leads on fixable precision (0.66 vs 0.58), overfits less, and is readable.
 
 **More labels, chosen without a model.** The training set is growing in batches of 50 (35 from the enriched pool, 15 random) via `sample_more.py`, aiming for ~100 `fixable`. Active learning was considered and not used: its gains over random sampling aren't guaranteed, and data picked by one model favours that model (Lowell, Lipton & Wallace 2019). Keyword-enriched sampling has its own known bias, where models learn the keywords (Wiegand et al. 2019), and logreg's top `fixable` words are indeed the enriched keywords. So every batch keeps random picks, and the final test score will be reported separately for the random part of the test set.
 
