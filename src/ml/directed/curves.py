@@ -1,18 +1,26 @@
 ## overfitting check: training vs validation scores, same 5-fold cv as every model
 ## big gap between the two lines = memorising train instead of learning
+## + PR curve for "general": how clean the served feed is (precision) vs how many good questions are kept (recall)
 
 import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.base import clone
-from sklearn.metrics import accuracy_score, f1_score
-from sklearn.model_selection import learning_curve
+from sklearn.metrics import accuracy_score, average_precision_score, f1_score, precision_recall_curve
+from sklearn.model_selection import StratifiedKFold, cross_val_predict, learning_curve
 
 from src.ml.directed.nb import CV
 
 TRAIN_COLOR, VAL_COLOR = "#2a78d6", "#eb6834"  # dataviz categorical slots 1 + 2, colourblind checked
+MODEL_COLORS = ["#2a78d6", "#eb6834", "#1baf7a"]  # slots 1-3, colourblind checked. aqua is low contrast, so every line gets a direct label
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
-# what "always say general" scores on train, anything near these lines isnt learning
-DUMMY = {"accuracy": 0.68, "macro f1": 0.27}
+SERVE_THRESHOLD = 0.8  # serve a question only if P(general) >= this. chosen on train cv 2026-12-04, ADR 012
+
+
+def dummy_scores(labels):
+    """what "always say general" scores, anything near these lines isnt learning"""
+    labels = np.array(labels)
+    always = np.full(len(labels), "general", dtype=object)
+    return {m: fn(labels, always) for m, fn in METRICS.items()}
 METRICS = {"accuracy": accuracy_score, "macro f1": lambda t, p: f1_score(t, p, average="macro")}
 
 
@@ -65,11 +73,12 @@ def _line(ax, x, folds, color, label):
     return mean
 
 
-def plot(curves, xlabel, suptitle):
+def plot(curves, xlabel, suptitle, labels):
+    dummy = dummy_scores(labels)
     fig, axes = plt.subplots(1, 2, figsize=(11, 3.8), sharey=True)
     for ax, (metric, (x, tr, va)) in zip(axes, curves.items()):
-        ax.axhline(DUMMY[metric], color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
-        ax.annotate("always general", (x[-1], DUMMY[metric]), xytext=(0, -11), textcoords="offset points",
+        ax.axhline(dummy[metric], color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
+        ax.annotate("always general", (x[-1], dummy[metric]), xytext=(0, -11), textcoords="offset points",
                     ha="right", fontsize=8, color=MUTED)
         t = _line(ax, x, tr, TRAIN_COLOR, "train")
         v = _line(ax, x, va, VAL_COLOR, "validation")
@@ -80,6 +89,54 @@ def plot(curves, xlabel, suptitle):
                             plt.Line2D([], [], color=VAL_COLOR, lw=2, label="validation")],
                    loc="lower left", frameon=False, fontsize=9)
     fig.suptitle(suptitle, x=0.01, ha="left", fontsize=12, color=INK)
+    fig.patch.set_facecolor("#fcfcfb")
+    fig.tight_layout()
+    return fig
+
+
+def general_probs(build, texts, labels, seed):
+    """cv P(general) for every train question, each one predicted by a model that never saw it"""
+    cv = StratifiedKFold(5, shuffle=True, random_state=seed)
+    model = build()
+    probs = cross_val_predict(model, texts, labels, cv=cv, method="predict_proba")
+    return probs[:, sorted(set(labels)).index("general")]
+
+
+def pr_summary(models, texts, labels, seeds=(42, 1, 2), threshold=SERVE_THRESHOLD):
+    """per model, averaged over 3 shuffles: AP, plus precision/recall of general when serving at the threshold"""
+    is_general = np.array(labels) == "general"
+    rows = []
+    for name, build in models.items():
+        ap, prec, rec = [], [], []
+        for s in seeds:
+            p = general_probs(build, texts, labels, s)
+            served = p >= threshold
+            ap.append(average_precision_score(is_general, p))
+            prec.append(is_general[served].mean())
+            rec.append(served[is_general].mean())
+        rows.append({"model": name, "AP": np.mean(ap), "AP spread": np.std(ap),
+                     f"general precision @ {threshold}": np.mean(prec), f"good kept @ {threshold}": np.mean(rec)})
+    return rows
+
+
+def plot_pr(models, texts, labels, seed=42, threshold=SERVE_THRESHOLD):
+    """PR curve for general, one line per model (seed 42 folds). dot = the serving threshold"""
+    is_general = np.array(labels) == "general"
+    fig, ax = plt.subplots(figsize=(7.5, 4.8))
+    base = is_general.mean()
+    ax.axhline(base, color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
+    ax.annotate(f"no skill ({base:.2f})", (0.5, base), xytext=(0, 4), textcoords="offset points", ha="center", fontsize=8, color=MUTED)
+    for (name, build), color in zip(models.items(), MODEL_COLORS):
+        p = general_probs(build, texts, labels, seed)
+        precision, recall, thresholds = precision_recall_curve(is_general, p)
+        ax.plot(recall, precision, color=color, linewidth=2, label=f"{name} (AP {average_precision_score(is_general, p):.3f}, this split)")
+        i = np.searchsorted(thresholds, threshold)  # first threshold >= the serving threshold
+        ax.plot(recall[i], precision[i], "o", color=color, markersize=8, markeredgecolor="#fcfcfb", markeredgewidth=2)
+    _style(ax, f"Precision vs recall for general  (dots: serve if P(general) >= {threshold})", "recall: share of good questions kept")
+    ax.set_ylabel("precision: share of served that are truly general", color=MUTED)
+    ax.set_ylim(base - 0.05, 1.01)
+    ax.set_xlim(0, 1.01)
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 0.12), frameon=False, fontsize=9)
     fig.patch.set_facecolor("#fcfcfb")
     fig.tight_layout()
     return fig
