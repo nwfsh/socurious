@@ -21,7 +21,7 @@ later    python3 -m src.ml.directed.prelabel          llama on test, for the fol
 == FILES ==
 
 src/ml/directed/common.py     paths, labels, definitions
-src/ml/directed/features.py   shared features: word 1-3 grams + START_<firstword> + SHAPE_early_comma + SHAPE_group_who
+src/ml/directed/features.py   shared features: word 1-3 grams + START_<firstword> + SHAPE_early_comma + SHAPE_group_who + SHAPE_comma_<n>word (comma buckets)
 src/ml/directed/nb.py         naive bayes
 src/ml/directed/logreg.py     L1 logistic regression
 src/ml/directed/boost.py      gradient boosting
@@ -126,3 +126,20 @@ no model picks them (not active learning): AL gains arent guaranteed and picked 
 keyword bias: logreg's top fixable words are the enriched keywords themselves (ladies, woman, women)
   -> keep random picks in every batch, label enriched-but-general carefully
   -> at step 10 report test on the random part (~38) separately, its the real-world estimate. small, so note the uncertainty
+
+== NEW FEATURE: COMMA BUCKETS (2026-12-04, my idea) ==
+
+words before the early comma, as 3 tokens: SHAPE_comma_1word / _2to3 / _4plus
+roughly = how specific the group is. 1 word ("Men,") leans fixable, 4+ ("Men who have been cheated on,") leans unsalvageable/general
+at 300 labels: 1 word before comma was never general (0/17)
+
+repeated 5-fold cv (3 shuffles), 347 labels (41 fixable):
+                 before   +buckets   fixable recall
+  logreg         0.651    0.670      0.27 -> 0.33
+  nb             0.638    0.647      0.33 -> 0.36
+  boost          0.646    0.659      0.29 -> 0.32
+unsalvageable precision unchanged (~0.70)
+
+also tried SHAPE_group_comma (early comma only after a group word): no gain, dropped
+read: small gains, but all 3 models move the same way. added to features.py, models retrained
+STOP feature experiments now, more ideas on the same cv = overfitting the cv. back to labelling

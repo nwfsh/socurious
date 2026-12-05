@@ -125,7 +125,7 @@ Three classic models, built by hand:
 **Shared setup, so the comparison is fair:**
 
 - Same labeled data from Step 1.
-- Same features: word 1–3 grams; position features (`START_men`); shape features (an early comma, "who" directly after a group word).
+- Same features: word 1–3 grams; position features (`START_men`); shape features (an early comma, "who" directly after a group word); comma buckets, added 2026-12-04 (see Step 4 progress).
 - Models are compared to each other on all three labels. They're compared to the rules on the same binary collapse (directed vs `general`), since the rules can't do better than binary.
 - Same 5-fold stratified cross-validation on the training split.
 - A held-out test set is locked away and not used for model selection.
@@ -133,6 +133,36 @@ Three classic models, built by hand:
 **Primary metric:** precision on `unsalvageable`. Wrongly rejecting a good question is the costly error (same reasoning as ADR 004). The decision threshold for that class is tuned upward from the default 0.5 using a precision–recall curve. Low-confidence predictions go to a review queue, not the reject pile.
 
 **What happens next:** the best of the three advances as the "classic" contender in a follow-up comparison against a fine-tuned encoder and a prompted LLM (Llama, few-shot), scored on the locked test set. That comparison gets its own ADR.
+
+### Step 4 progress (updated 2026-12-04)
+
+All scores below are cross-validation on train only. The test set is still untouched. Full numbers are in `notebooks/result.ipynb` and `docs/directed-ml-progress.txt`.
+
+**All three models are built.** At 300 labels, after tuning (Naive Bayes `alpha=0.1`, picked by nested CV), the three land within noise of each other on macro F1 (~0.57–0.66). L1 logreg overfits least (train–validation gap 0.20, against 0.31 for the other two), and its validation curve was still rising, so it's the frontrunner.
+
+**Boosting answered its question: no.** It can learn feature combinations, but it overfit hardest and scored lowest at 300 labels, so the directed signals mostly work on their own.
+
+**New feature: comma buckets.** The idea came from looking at what sits before an early comma. Counting the words before it roughly measures how specific the addressed group is, which is the fixable/unsalvageable line this ADR draws:
+
+| words before the early comma | example | leans |
+|---|---|---|
+| 1 | "Men," / "Smokers," | fixable (0 of 17 were general at 300 labels) |
+| 2–3 | "Women of reddit," | mixed |
+| 4+ | "Men who have been cheated on," / "If you were a mod," | unsalvageable or general |
+
+It's added to `features.py` as three tokens (`SHAPE_comma_1word`, `SHAPE_comma_2to3`, `SHAPE_comma_4plus`), not a raw count, because the pattern isn't a straight line. It doesn't depend on the group-word list, so it also catches groups the list misses ("Smokers,", "Nurses,").
+
+Repeated 5-fold CV (3 shuffles), 347 labels:
+
+| macro F1 | before | with comma buckets |
+|---|---|---|
+| L1 logreg | 0.651 | **0.670** |
+| Naive Bayes | 0.638 | 0.647 |
+| Boosting | 0.646 | 0.659 |
+
+Each gain is small, but all three models move the same way, and fixable recall rises (logreg 0.27 → 0.33) with no loss of unsalvageable precision. A sharper variant, early comma only after a known group word, added nothing and was dropped. Feature experiments stop here, since testing more ideas on the same CV starts to overfit it.
+
+**More labels, chosen without a model.** The training set is growing in batches of 50 (35 from the enriched pool, 15 random) via `sample_more.py`, aiming for ~100 `fixable`. Active learning was considered and not used: its gains over random sampling aren't guaranteed, and data picked by one model favours that model (Lowell, Lipton & Wallace 2019). Keyword-enriched sampling has its own known bias, where models learn the keywords (Wiegand et al. 2019), and logreg's top `fixable` words are indeed the enriched keywords. So every batch keeps random picks, and the final test score will be reported separately for the random part of the test set.
 
 ### Rewriter (fixable route only)
 

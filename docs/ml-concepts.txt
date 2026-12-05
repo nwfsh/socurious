@@ -53,6 +53,17 @@ random forest vs boosting
   random forest = many trees built independently, then averaged.
   boosting = trees built in sequence, each fixing the last. usually stronger on sparse text.
 
+feature engineering
+  turning something i know about the problem into a signal the model can use.
+  -> my comma buckets: count the words before an early comma, bucket them (1 / 2-3 / 4+), add as tokens.
+  bucket instead of raw number when the pattern isnt a straight line (1 word -> fixable, 4+ -> mixed),
+  a linear model can only learn "more = more X" from a raw number.
+  many reasonable feature ideas add nothing (SHAPE_group_comma didnt), the model often already has the info.
+
+repeated stratified k-fold
+  run the same 5-fold cv several times with different shuffles and average.
+  smooths out lucky/unlucky splits, recommended for small data. sklearn: RepeatedStratifiedKFold.
+
 == OVERFITTING + HONEST SCORES ==
 
 overfitting
