@@ -119,20 +119,21 @@ def pr_summary(models, texts, labels, seeds=(42, 1, 2), threshold=SERVE_THRESHOL
     return rows
 
 
-def plot_pr(models, texts, labels, seed=42, threshold=SERVE_THRESHOLD):
-    """PR curve for general, one line per model (seed 42 folds). dot = the serving threshold"""
+def plot_pr(models, texts, labels, seed=42, threshold=SERVE_THRESHOLD, probs=None, note="this split", title=None):
+    """PR curve for general, one line per model (seed 42 folds). dot = the serving threshold
+    probs = {model name: P(general)} already worked out (eg on test), skips the cv"""
     is_general = np.array(labels) == "general"
     fig, ax = plt.subplots(figsize=(7.5, 4.8))
     base = is_general.mean()
     ax.axhline(base, color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
     ax.annotate(f"no skill ({base:.2f})", (0.5, base), xytext=(0, 4), textcoords="offset points", ha="center", fontsize=8, color=MUTED)
     for (name, build), color in zip(models.items(), MODEL_COLORS):
-        p = general_probs(build, texts, labels, seed)
+        p = probs[name] if probs is not None else general_probs(build, texts, labels, seed)
         precision, recall, thresholds = precision_recall_curve(is_general, p)
-        ax.plot(recall, precision, color=color, linewidth=2, label=f"{name} (AP {average_precision_score(is_general, p):.3f}, this split)")
+        ax.plot(recall, precision, color=color, linewidth=2, label=f"{name} (AP {average_precision_score(is_general, p):.3f}, {note})")
         i = np.searchsorted(thresholds, threshold)  # first threshold >= the serving threshold
         ax.plot(recall[i], precision[i], "o", color=color, markersize=8, markeredgecolor="#fcfcfb", markeredgewidth=2)
-    _style(ax, f"Precision vs recall for general  (dots: serve if P(general) >= {threshold})", "recall: share of good questions kept")
+    _style(ax, title or f"Precision vs recall for general  (dots: serve if P(general) >= {threshold})", "recall: share of good questions kept")
     ax.set_ylabel("precision: share of served that are truly general", color=MUTED)
     ax.set_ylim(base - 0.05, 1.01)
     ax.set_xlim(0, 1.01)
