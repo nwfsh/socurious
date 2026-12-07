@@ -172,6 +172,14 @@ Each gain is small, but all three models move the same way, and fixable recall r
 
 **More labels, chosen without a model.** The training set is growing in batches of 50 (35 from the enriched pool, 15 random) via `sample_more.py`, aiming for ~100 `fixable`. Active learning was considered and not used: its gains over random sampling aren't guaranteed, and data picked by one model favours that model (Lowell, Lipton & Wallace 2019). Keyword-enriched sampling has its own known bias, where models learn the keywords (Wiegand et al. 2019), and logreg's top `fixable` words are indeed the enriched keywords. So every batch keeps random picks, and the final test score will be reported separately for the random part of the test set.
 
+### Step 10: locked test, scored once (2026-12-06)
+
+Before scoring, test was grown from 100 to 235 and split into two sets that are never blended: a **primary** set of 150 random questions (the real-data mix, for the headline) and a **challenge** set of 85 enriched questions (for the per-label table). Train/test is 549/235 (70/30).
+
+On the primary set, L1 logreg serves at 0.89 general precision (95% range 0.84–0.94), i.e. ~11 weird questions per 100 served, against 21 with no filter and 18 with the old rules, and keeps 92% of good questions. Boosting (0.88) and Naive Bayes (0.91, but keeps only 77%) can't be told apart from it at this test size. Logreg stays the classic contender, as chosen on train before scoring.
+
+Train CV was optimistic, mostly for `fixable`: logreg's recall was 0.70 on CV but 0.33 on the challenge set, because the targeted batches were easy *"Ladies, …"* questions. The serving misses are directed questions with no group keyword (*romance scam*, *vasectomy*, *whey protein*), which keyword features can't see. That is the case for the meaning-aware follow-up. Real data turned out to be 21% directed (32 of 150 random), well above the ~5% estimated from the old rules. Full tables are in `notebooks/result.ipynb` section 6.
+
 ### Rewriter (fixable route only)
 
 - **Simple addresses** ("Ladies, …"): delete the address tokens.

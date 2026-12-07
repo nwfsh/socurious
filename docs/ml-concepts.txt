@@ -159,3 +159,24 @@ sampling bias (active learning's catch)
 batch mode
   label in batches (eg ~50), retrain between batches, instead of one question at a time.
   standard because retraining after every single label is slow and barely different.
+
+== TESTING ==
+
+primary test set vs challenge set
+  primary = random sample, mirrors real data -> "how will it do in the app". the headline number.
+  challenge (curated / stress test) = deliberately skewed to the hard cases -> "can it handle the tricky ones".
+  report them separately, never blend them into one number. enriching is fine for train + challenge, not primary.
+  -> primary = 150 random, challenge = 85 enriched group-word questions.
+
+train/test split size
+  70/30 and 80/20 are conventions, not rules. what matters is enough examples OF EACH LABEL in test
+  for the numbers to be trustworthy. small data often gives test a bigger share for that reason.
+
+bootstrap confidence interval (95% range)
+  resample the test questions with replacement ~2000 times, rescore each time, keep the middle 95%.
+  shows how much the score would wobble with a different test set of the same size.
+  -> logreg general precision 0.89, range 0.84-0.94. nb 0.91, range 0.85-0.96. ranges overlap = cant call a winner.
+
+cv optimism
+  cv scores are usually a bit higher than the final test, more so if train was sampled differently from test.
+  -> fixable recall 0.70 on cv, 0.33 on test, because targeted batches put easy "Ladies," ones in train only.

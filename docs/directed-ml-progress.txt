@@ -215,3 +215,27 @@ read: fixable precision 0.66 -> 0.76 (metric #2, biggest win). general precision
       logreg now beats boost on gen prec@0.8 too. 0.8 threshold still holds
       the ~7/100 weird left are still the no-keyword kind, more keyword-sampled labels wont fix them
       fixable target (~100) reached -> freeze train, step 10 next
+
+== STEP 10: LOCKED TEST, SCORED ONCE (2026-12-06) ==
+
+test grown before scoring: 100 -> 235 (112 random + 23 enriched), train/test 549/235 = 70/30
+read as two sets, never blended: primary = 150 random (real mix), challenge = 85 enriched
+models trained on all of train, settings from train cv. python3 -m src.ml.directed.score_test -> data/directed/test_results.json
+
+primary (150 random: 118 general / 13 fixable / 19 unsalv):
+                 gen P@0.8 (95%)     weird/100 served  good kept  fixable P/R  unsalv P/R  macro f1
+  logreg         0.89 (0.84-0.94)    10.7              92%        0.60/0.23    0.69/0.58   0.63
+  boost          0.88 (0.82-0.93)    12.0              87%        0.60/0.23    0.55/0.32   0.55
+  nb             0.91 (0.85-0.96)    9.0               77%        0.29/0.38    0.60/0.63   0.61
+  old rules      0.82                18.4              98%        (2-way only)
+  serve all      0.79                21.3              100%
+challenge (85 enriched), logreg: gen 0.68/0.94, fixable 0.67/0.33, unsalv 0.65/0.60, macro f1 0.62 (nb 0.62, boost 0.58)
+
+read:
+  filter works: weird per 100 on real data 21 -> 11, beats the old rules (18), keeps 92% of good
+  models tie on the headline, 95% ranges overlap. logreg stays (picked on train before scoring, switching now = peeking)
+  cv was optimistic, mostly fixable: recall 0.70 cv -> 0.33 challenge / 0.23 primary. targeted batches = easy "Ladies," ones
+  gen precision 0.925 cv -> 0.89 real: the misses are no-keyword directed (romance scam, vasectomy, whey). the blind spot
+  real data is 21% directed (32/150 random), not ~5%. the 5% came from the old rules + today's broader fixable calls
+next: embeddings / llm comparison (own ADR) for the no-keyword blind spot, then the serving audit on the final model
+test is now USED. dont change the classic models because of these numbers
