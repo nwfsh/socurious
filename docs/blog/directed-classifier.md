@@ -4,7 +4,7 @@ socurious is my side project: a pipeline that turns Reddit posts into a feed of 
 
 The catch is the source. Reddit questions are written *at* someone: "Men, …", "Women who …", "Nurses of Reddit, …". Ask one across the dinner table and the person opposite probably isn't in that group. A good opener works for whoever you're with.
 
-**TL;DR:** I replaced my hand-written regex rules with a classifier. On a random sample of real questions, it cuts weird questions from 21 to about 11 per 100 served (the old rules: 18), while keeping 92% of good ones. It still misses directed questions that don't announce who they're for.
+**TL;DR:** I replaced my hand-written regex rules with a classifier. On a random sample of real questions, it cuts weird questions from 21 to 11 per 100 shown (my old rules: 18), while keeping 92% of the good ones. It still misses directed questions that don't announce who they're for.
 
 ## My regex era
 
@@ -18,61 +18,55 @@ So: **stop writing rules and learn them from labelled examples.** Each question 
 
 ## Labelling 784 questions by hand (it's fine, I'm fine)
 
-Out of about 12,300 raw Reddit questions, I sampled from two pools: a **random** pool that mirrors real data, and an **enriched** pool of questions with group words like "men" or "people who". When fixable ran short, I added **targeted** batches of fixable-looking questions ("Ladies, …").
+Out of about 12,300 raw Reddit questions, a random sample is mostly general, so I also picked questions containing group words like "men" or "people who", and later ones that *looked* fixable ("Ladies, …").
 
-Take a look at Figure 1: random rows are mostly blue (general); enriched and targeted rows hold the directed ones.
+Take a look at Figure 1: the random rows are mostly blue (general), while the hand-picked rows hold most of the weird ones.
 
 ![Figure 1](img/fig1.png)
 
-*Figure 1: Labels by pool. Train: 549 questions. Test: 150 random + 85 enriched.*
+*Figure 1: Where my 784 labelled questions came from, and what I labelled them.*
 
-So I scored test as two separate sets: a **primary** set (the random 150) for what the app will feel like, and a **challenge** set (the enriched 85) for the tricky group-word questions. Surprise: 32 of the 150 random questions (21%) are directed, far more than I'd assumed.
+I locked away a test set the model never saw until the very end, and scored it as two parts: the **random sample** (150), which shows what the app will really feel like, and the **group-word questions** (85), the tricky ones. Surprise: 32 of the 150 random questions (21%) are directed, far more than I'd assumed.
 
 ## Picking a model that isn't trying too hard
 
-I tried Naive Bayes, L1-regularised logistic regression and gradient boosting, all on the same features: words, short phrases, the first word, and shape features I designed. My favourite is the **comma bucket**, which counts the words before an early comma. One word ("Men,") almost always means fixable, while a long filter ("Men who have been cheated on,") leans unsalvageable.
+I tried Naive Bayes, L1 logistic regression and gradient boosting, all reading the same features: words, short phrases, the first word, and shapes I designed. My favourite is the **comma bucket**, which counts the words before an early comma. One word ("Men,") almost always means fixable; a long filter ("Men who have been cheated on,") leans unsalvageable.
 
-Logistic regression won cross-validation on train (macro F1 0.76, vs 0.74 boosting and 0.69 Naive Bayes) and overfit the least. Figure 2 shows its validation score still climbing as the train–validation gap shrinks.
+To pick one, I used cross-validation: train on most of my labels, quiz on the rest, repeat. Logistic regression did best, scoring 0.76 out of 1 on questions it hadn't trained on (boosting 0.74, Naive Bayes 0.69), using a score that counts all three labels equally.
+
+Figure 2 shows that more labels kept helping. Each extra batch made its guesses on unseen questions better.
 
 ![Figure 2](img/fig2.png)
 
-*Figure 2: Logreg learning curve (cross-validation on train). Validation macro F1 rises from 0.59 to 0.75; the gap ends at 0.16.*
+*Figure 2: Logistic regression's accuracy on questions it hadn't trained on (cross-validation), as I fed it more labels.*
 
 ## The report card
 
-On the primary (random) test set, serving only questions the model is at least 80% sure are general:
-
-| | weird per 100 served | good kept |
-|---|---|---|
-| serve everything | 21 | 100% |
-| old regex rules | 18 | 98% |
-| **logistic regression** | **11** | **92%** |
-
-Take a look at Figure 3: compare the old rules' tiny orange (recall) bars with the models'.
+The rule for the app: only show a question if the model is at least 80% sure it's general. Here's how that does on the random test sample, compared with doing nothing (the dummy) and with my old rules. Take a look at Figure 3.
 
 ![Figure 3](img/fig3.png)
 
-*Figure 3: Precision and recall for "directed" on both test sets. On random data, the rules catch 19% of directed questions; logreg catches 50% at 0.76 precision.*
+*Figure 3: Weird questions per 100 shown, on 150 random questions it never saw.*
 
-The model catches the "Women who …" shape my regex never could: *"Women who casually dated multiple people at the same time, how did you eventually narrow it down…"* and *"Guys who ended your first relationship, how did you know it wasn't meant to be?"*.
+The model nearly halves the weird questions: 89% of what it shows is fine. It catches the "Women who …" shape my regex never could: *"Women who casually dated multiple people at the same time, how did you eventually narrow it down…"*.
 
-Its misses show up in Figure 4 (fixable row, left).
+But Figure 4 shows what it misses.
 
 ![Figure 4](img/fig4.png)
 
-*Figure 4: Logreg confusion matrices on both test sets. On random data, 9 of 13 fixable questions get called general.*
+*Figure 4: Directed questions in the test set that the model blocked vs let into the feed.*
 
-Those fixable misses look like *"Do you get butterflies with her?"*: no address, just a "her" assuming who your partner is. The unsalvageable ones that slip through have no group word at all: *"What was your experience with being romantically scammed?"* or *"Which Whey protein brand do you recommend based on your own experience?"*. A model that only sees words can't tell these assume something about you.
+On questions with group words, it blocks 41 of 49 (84%). On the random sample, only 19 of 32 (59%). The ones that slip through don't have a group word to spot: *"Do you get butterflies with her?"* is fixable (a "her" assuming who your partner is), and *"What was your experience with being romantically scammed?"* is unsalvageable. A model that only reads words can't tell that these assume something about you.
 
-Was replacing the rules worth it? Yes: weird questions nearly halved, on data the model never saw. But one in nine served questions is still weird.
+Was replacing the rules worth it? Yes: weird questions nearly halved, on data it never saw. But one in nine shown questions is still weird.
 
 ## Things that should make you squint
 
 - **One labeller (me).** Relabelling 50 test questions 17 days later, I agreed with myself 40 times (Cohen's kappa 0.68), mostly slipping on "about a group" (*"Do a lot of men…"*, general) vs "aimed at a group" (*"Men, do you…"*).
-- **Few fixable questions in test.** With only 24 and 13 fixable in the challenge and primary sets, one question moves fixable recall by 4–8 points.
-- **Enriched data flattered cross-validation.** Train's directed questions mostly announce themselves. Fixable recall was 0.70 in cross-validation but 0.33 on the challenge set. Directed questions without group words are a blind spot, and only the random set reveals it.
+- **Few fixable questions in test.** With only 24 and 13 fixable in the two test parts, getting one more question right or wrong changes the fixable score by 4–8%.
+- **My hand-picked questions flattered cross-validation.** Training was mostly group-word questions, which announce themselves. It caught 70% of fixable questions in cross-validation but only 33% in the group-word test. Only the random sample shows the no-group-word blind spot.
 - **I designed the guideline and features on this same data.** The comma buckets came from staring at these questions, so they may fit them better than whatever Reddit writes next.
 
 ## What's next
 
-Next up: a model that understands meaning (sentence embeddings or an LLM), so *"butterflies with her"* and *"romantically scammed"* stop slipping through. Then the rewriter, which turns *"Men, what's your favourite cologne?"* into something you can ask anyone. Got a partner and a quiet evening? Try socurious.
+A model that understands meaning (sentence embeddings or an LLM), so *"butterflies with her"* and *"romantically scammed"* stop slipping through. Then the rewriter, which turns *"Men, what's your favourite cologne?"* into something you can ask anyone. Got a partner and a quiet evening? Try socurious.
