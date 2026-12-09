@@ -239,3 +239,24 @@ read:
   real data is 21% directed (32/150 random), not ~5%. the 5% came from the old rules + today's broader fixable calls
 next: embeddings / llm comparison (own ADR) for the no-keyword blind spot, then the serving audit on the final model
 test is now USED. dont change the classic models because of these numbers
+
+== ADR 013: RARITY + EMBEDDINGS, TRAIN CV ONLY (2026-12-08) ==
+
+python3 -m src.ml.directed.compare_013 -> data/directed/adr013_cv.json. test not opened
+zipf = wordfreq, fixed outside list. idf fit on train only, refit per fold (leave-one-out on the fold's own rows)
+embeddings = MiniLM, pretrained, nothing fit on our data
+
+5-fold cv x 3 shuffles, 549 labels:
+                 gen P@0.8  kept  weird/100  AP     fixable P/R  unsalv P/R  macro f1
+  A current      0.925      0.79  7.5        0.922  0.76/0.70    0.72/0.56   0.757
+  B1 + zipf      0.923      0.77  7.7        0.928  0.76/0.69    0.71/0.56   0.754
+  B2 + idf       0.925      0.78  7.5        0.922  0.76/0.69    0.71/0.56   0.754
+  C embeddings   0.906      0.39  9.4        0.886  0.69/0.49    0.72/0.39   0.640
+  D emb + idf    0.921      0.83  7.9        0.936  0.76/0.66    0.76/0.59   0.759
+  (C=10 / C=100 for C and D checked after: worse, so C=1 stays)
+read:
+  zipf + idf: no change, all within noise. rarity alone doesnt help
+  embeddings alone: worse everywhere. on top of the text features (D) about a tie, maybe keeps a few % more good (noise level)
+  THE REAL FINDING: train has only 5 directed questions with no group word. the blind spot is ~absent from train,
+    so no feature can learn it and cv cant even measure it. its a data problem, not a feature problem
+next: label a blind-spot batch (no group word, + rare word or partner-gender words like her/wife/gf, + random), then rerun

@@ -28,7 +28,7 @@ Try two new feature sets on the same train data, alone and combined, against the
 
 **Zipf rarity bucket.** Each content word gets its Zipf frequency from the `wordfreq` library (0–8 scale: "the" ≈ 7.7, "vasectomy" ≈ 2.5). The feature is the rarest content word in the question, bucketed like the comma buckets: `RARE_very` / `RARE_some` / `RARE_none`. Bucket edges are set by looking at train only. Stopwords and the existing group words are excluded, so it measures the *topic*, not the address.
 
-**IDF rarity bucket.** Same bucketing, but rarity comes from inverse document frequency over all ~12,300 raw socurious questions instead of general English. No labels are used, so computing it on every raw question leaks nothing from test. The two measure different things: a word can be rare in English but common on Reddit (*"subreddit"*), or common in English but rare in these questions. Expectation: little or no gain over Zipf, since Reddit questions are a small, skewed corpus. It's included to check, not because it's expected to win.
+**IDF rarity bucket.** Same bucketing, but rarity comes from inverse document frequency over socurious's own questions instead of general English. **IDF is fit on the training data only**, and inside cross-validation it's refit on each fold's training part, so neither the validation fold nor the test set ever shapes it (corrected 2026-12-08: the first draft counted all ~12,300 raw questions, which would leak test questions into the feature). Cost: 549 questions is a small corpus, so most words appear once and IDF can only separate "seen often" from "seen rarely". The two measure different things: a word can be rare in English but common on Reddit (*"subreddit"*), or common in English but rare in these questions. Expectation: little or no gain over Zipf, since Reddit questions are a small, skewed corpus. It's included to check, not because it's expected to win.
 
 Both rarity features measure *how rare* a word is, not what it means. Only the embeddings (C) carry meaning.
 
@@ -55,3 +55,17 @@ Both rarity features measure *how rare* a word is, not what it means. Only the e
 - New dependency: `wordfreq`. `sentence-transformers` is already installed.
 - Embeddings make the model slower and less readable than L1 logreg's weight list. If B alone gets most of the gain, prefer B.
 - The serving audit (label ~200–300 random questions the final model would serve) waits until this ADR picks a model.
+
+## Results so far (2026-12-08, train CV only, test not opened)
+
+| | general P at 0.8 | good kept | AP | fixable P / R | macro F1 |
+|---|---|---|---|---|---|
+| A current | 0.925 | 0.79 | 0.922 | 0.76 / 0.70 | 0.757 |
+| B1 + Zipf | 0.923 | 0.77 | 0.928 | 0.76 / 0.69 | 0.754 |
+| B2 + IDF | 0.925 | 0.78 | 0.922 | 0.76 / 0.69 | 0.754 |
+| C embeddings | 0.906 | 0.39 | 0.886 | 0.69 / 0.49 | 0.640 |
+| D embeddings + IDF | 0.921 | 0.83 | 0.936 | 0.76 / 0.66 | 0.759 |
+
+Neither rarity feature moves anything beyond noise. Embeddings alone are worse; on top of the text features they roughly tie. Weaker regularisation (C=10, 100) made C and D worse.
+
+**The blocker is data, not features: train holds only 5 directed questions with no group word.** Train was sampled by group words, so the blind spot is almost absent from it. No feature can learn a pattern it has 5 examples of, and CV can't measure it either. Before any winner is scored on test, train needs a **blind-spot batch**: questions with no group word, picked by rare words (Zipf < 2.5) or by partner-gender words (*her*, *his*, *wife*, *husband*, *gf*, *bf*), mixed with random picks as before. Then this comparison is rerun.
