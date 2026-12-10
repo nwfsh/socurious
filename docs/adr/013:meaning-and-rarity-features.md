@@ -69,3 +69,5 @@ Both rarity features measure *how rare* a word is, not what it means. Only the e
 Neither rarity feature moves anything beyond noise. Embeddings alone are worse; on top of the text features they roughly tie. Weaker regularisation (C=10, 100) made C and D worse.
 
 **The blocker is data, not features: train holds only 5 directed questions with no group word.** Train was sampled by group words, so the blind spot is almost absent from it. No feature can learn a pattern it has 5 examples of, and CV can't measure it either. Before any winner is scored on test, train needs a **blind-spot batch**: questions with no group word, picked by rare words (Zipf < 2.5) or by partner-gender words (*her*, *his*, *wife*, *husband*, *gf*, *bf*), mixed with random picks as before. Then this comparison is rerun.
+
+**Follow-up (2026-12-09): scaling the embeddings.** Standardising the embedding columns (fit per fold) made C and D worse at every C tried (1, 0.1, 0.01): D's general precision fell to 0.85–0.91 and good kept to 0.59–0.77. Once scaled, the 384 dense columns outweigh the word features and overfit 549 rows. The unscaled D stays the best embedding version, and it only ties A.

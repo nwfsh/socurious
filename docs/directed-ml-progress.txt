@@ -260,3 +260,12 @@ read:
   THE REAL FINDING: train has only 5 directed questions with no group word. the blind spot is ~absent from train,
     so no feature can learn it and cv cant even measure it. its a data problem, not a feature problem
 next: label a blind-spot batch (no group word, + rare word or partner-gender words like her/wife/gf, + random), then rerun
+
+ADR 013 follow-up (2026-12-09): standardised the embedding columns (StandardScaler inside the pipeline, fit per fold)
+                 gen P@0.8  kept  fixable P  macro f1
+  C scaled C=1   0.815      0.73  0.55       0.606
+  D scaled C=1   0.845      0.77  0.62       0.650
+  D scaled C=0.1 0.869      0.73  0.63       0.654
+  D scaled C=.01 0.910      0.59  0.66       0.669
+read: scaling makes it WORSE at every C. scaled, the 384 embedding columns outweigh the word features and it overfits
+      (549 rows). best embedding version is still unscaled D (0.921 / 0.83), a tie with A. embeddings stay "no gain on this data"
