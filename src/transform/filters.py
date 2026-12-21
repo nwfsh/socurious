@@ -79,14 +79,40 @@ def format_reject(title: str) -> tuple[bool, str | None, str | None]:
     return False, None, title
 
 
-## takes an already cleaned question from format_reject, not a raw title
-## these two rules are the baseline the directed classifier has to beat, dont delete them until it ships
-def directed_reject(question: str) -> tuple[bool, str | None]:
+## the old regex rules, kept as the baseline score_rules.py measures (ADR 012 step 2). no longer used by the pipeline
+def directed_reject_rules(question: str) -> tuple[bool, str | None]:
     if targets_specific_group(question):
         return True, "contains_certain_group"
     if targets_reddit_audience(question):
         return True, "contains_reddit_audience"
     return False, None
+
+
+## the directed classifier (ADR 012/013): words-only L1 logreg, loaded once on first use
+## only serve a question if the model is >= 80% sure its general (ADR 012, clean feed over keeping every question)
+SERVE_THRESHOLD = 0.8
+_directed_model = None
+
+
+def directed_classify(question: str) -> tuple[str, float]:
+    """(most likely label, P(general)) for an already cleaned question"""
+    global _directed_model
+    if _directed_model is None:
+        from src.ml.directed.logreg import load_or_train  # sklearn only loads when the classifier is first needed
+        _directed_model = load_or_train()
+    probs = _directed_model.predict_proba([question])[0]
+    classes = list(_directed_model.classes_)
+    return str(classes[probs.argmax()]), float(probs[classes.index("general")])
+
+
+## takes an already cleaned question from format_reject, not a raw title
+## reasons keep the label so the rewriter can find the fixable ones later:
+##   directed_fixable / directed_unsalvageable, or directed_unsure = leans general but under 80% sure
+def directed_reject(question: str) -> tuple[bool, str | None]:
+    label, p_general = directed_classify(question)
+    if p_general >= SERVE_THRESHOLD:
+        return False, None
+    return True, f"directed_{'unsure' if label == 'general' else label}"
 
 
 def should_reject(title: str) -> tuple[bool, str | None, str | None]:

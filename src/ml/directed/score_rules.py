@@ -2,7 +2,7 @@
 ## rules only say yes/no, so: rule fires = "directed", no rule = "general"
 
 from src.ml.directed.common import TEST_PATH, LABELS, read_jsonl
-from src.transform.filters import format_reject, directed_reject
+from src.transform.filters import format_reject, directed_reject_rules
 
 
 def rules_predict(text):
@@ -10,7 +10,7 @@ def rules_predict(text):
     _, _, question = format_reject(text)
     if question is None:
         return "general"
-    rejected, _ = directed_reject(question)
+    rejected, _ = directed_reject_rules(question)
     return "directed" if rejected else "general"
 
 

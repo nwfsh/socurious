@@ -21,6 +21,18 @@ def build():
     )
 
 
+def load_or_train():
+    """the shipped model (ADR 013): saved file if there is one, else fit on all of train.jsonl and save it.
+    models/ is gitignored, so a fresh checkout rebuilds it from the labels. same seed, same model"""
+    if MODEL_PATH.exists():
+        return joblib.load(MODEL_PATH)
+    texts, labels = load_train()
+    model = build().fit(texts, labels)
+    MODELS_DIR.mkdir(exist_ok=True)
+    joblib.dump(model, MODEL_PATH)
+    return model
+
+
 def top_weights(model, n=8):
     """L1 zeroes most weights, whats left is the phrases that drive each label"""
     vec, clf = model[0], model[-1]
