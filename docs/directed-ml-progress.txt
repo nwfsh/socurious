@@ -269,3 +269,17 @@ ADR 013 follow-up (2026-12-09): standardised the embedding columns (StandardScal
   D scaled C=.01 0.910      0.59  0.66       0.669
 read: scaling makes it WORSE at every C. scaled, the 384 embedding columns outweigh the word features and it overfits
       (549 rows). best embedding version is still unscaled D (0.921 / 0.83), a tie with A. embeddings stay "no gain on this data"
+
+== ADR 013: FAIR RERUN, EQUAL TUNING BUDGET (2026-12-21) ==
+
+train 600 now (batch 6 = 35 blind-spot + 15 random labelled): blind-spot directed in train 5 -> 16
+nested cv: inner 3-fold grid over C {0.1, 1, 10} x L1/L2 for EVERY contender, outer 5-fold x 3 shuffles. train only, test not opened
+python3 -m src.ml.directed.compare_013_nested -> data/directed/adr013_nested.json
+                     gen P@0.8  kept  AP     fixable P/R  unsalv P/R  macro f1       blind spot blocked (of 16)  tuning picked
+  A words            0.914      0.78  0.911  0.71/0.62    0.68/0.49   0.708 +-0.013  0.38                        C=1, L1 or L2
+  C meaning          0.859      0.65  0.872  0.62/0.53    0.59/0.48   0.644 +-0.018  0.62                        C=10 L2
+  D words + meaning  0.915      0.78  0.912  0.71/0.61    0.70/0.50   0.712 +-0.013  0.44                        C=1, L1 or L2
+read: with the same tuning budget, D = A (every gap is inside the noise; blind spot 0.38 vs 0.44 = 1 question of 16)
+      meaning alone blocks more of the blind spot but is worse at everything else
+      numbers are lower than the first run because nested cv is stricter (tuning inside the folds) and batch 6 added harder questions
+decision: ship words-only L1 logreg. simpler, faster, readable, same score. embeddings revisit only with a lot more blind-spot labels

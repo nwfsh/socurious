@@ -1,6 +1,6 @@
 # ADR 013: Add meaning (sentence embeddings) and word rarity (Zipf) to the directed classifier
 
-**Status:** Proposed
+**Status:** Decided 2026-12-21: keep words-only L1 logreg; rarity dropped; embeddings add nothing measurable
 **Date:** 2026-12-08
 
 ## Context
@@ -71,3 +71,17 @@ Neither rarity feature moves anything beyond noise. Embeddings alone are worse; 
 **The blocker is data, not features: train holds only 5 directed questions with no group word.** Train was sampled by group words, so the blind spot is almost absent from it. No feature can learn a pattern it has 5 examples of, and CV can't measure it either. Before any winner is scored on test, train needs a **blind-spot batch**: questions with no group word, picked by rare words (Zipf < 2.5) or by partner-gender words (*her*, *his*, *wife*, *husband*, *gf*, *bf*), mixed with random picks as before. Then this comparison is rerun.
 
 **Follow-up (2026-12-09): scaling the embeddings.** Standardising the embedding columns (fit per fold) made C and D worse at every C tried (1, 0.1, 0.01): D's general precision fell to 0.85–0.91 and good kept to 0.59–0.77. Once scaled, the 384 dense columns outweigh the word features and overfit 549 rows. The unscaled D stays the best embedding version, and it only ties A.
+
+## Fair rerun and decision (2026-12-21)
+
+Two changes after the first run: train grew to 600 with a **blind-spot batch** (35 questions with no group word, picked by a rare word or a partner-gender word, plus 15 random), taking no-group-word directed questions in train from 5 to 16. And every contender got the **same tuning budget**: nested CV, with an inner 3-fold grid over C (0.1, 1, 10) and L1/L2, so the baseline's earlier head start is gone.
+
+| | general P at 0.8 | good kept | fixable P / R | macro F1 | blind spot blocked (of 16) |
+|---|---|---|---|---|---|
+| A words | 0.914 | 0.78 | 0.71 / 0.62 | 0.708 ± 0.013 | 0.38 |
+| C meaning | 0.859 | 0.65 | 0.62 / 0.53 | 0.644 ± 0.018 | 0.62 |
+| D words + meaning | 0.915 | 0.78 | 0.71 / 0.61 | 0.712 ± 0.013 | 0.44 |
+
+With equal tuning, words + meaning ties words alone on every metric; the blind-spot gap is one question out of 16. Meaning alone blocks more of the blind spot but is worse at everything else. Scores are lower than the first run because nested CV is stricter and batch 6 added harder questions, so the two runs aren't directly comparable.
+
+**Decision: ship words-only L1 logreg** (simplest, fastest, readable, same score). Zipf and IDF are dropped. Embeddings are revisited only if train gains many more blind-spot examples. Caveat for later test scoring: the blind-spot clue words were chosen after seeing test misses, so test is no longer a clean final check; the serving audit is.
