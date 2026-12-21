@@ -1,0 +1,64 @@
+{
+  "A words": {
+    "general P @0.8": 0.914271327505699,
+    "good kept @0.8": 0.7796296296296297,
+    "weird per 100 served": 8.57286724943009,
+    "AP general": 0.9109712568336663,
+    "macro f1": 0.7079125221566155,
+    "blind spot blocked": 0.375,
+    "general P": 0.8425855697189606,
+    "general R": 0.950925925925926,
+    "fixable P": 0.7067242025359297,
+    "fixable R": 0.6194225721784777,
+    "unsalvageable P": 0.6814464497112898,
+    "unsalvageable R": 0.4909090909090909,
+    "macro f1 spread": 0.013472000463005404,
+    "blind spot n": 16,
+    "tuning picks": {
+      "C=1.0 L2": 7,
+      "C=1.0 L1": 7,
+      "C=0.1 L2": 1
+    }
+  },
+  "C meaning": {
+    "general P @0.8": 0.8593571464669795,
+    "good kept @0.8": 0.650925925925926,
+    "weird per 100 served": 14.064285353302047,
+    "AP general": 0.8724724763918367,
+    "macro f1": 0.6443960504534848,
+    "blind spot blocked": 0.625,
+    "general P": 0.7937957923842868,
+    "general R": 0.8768518518518519,
+    "fixable P": 0.6161305206985445,
+    "fixable R": 0.5328083989501312,
+    "unsalvageable P": 0.5907522429261559,
+    "unsalvageable R": 0.47878787878787876,
+    "macro f1 spread": 0.017507204636670253,
+    "blind spot n": 16,
+    "tuning picks": {
+      "C=10.0 L2": 14,
+      "C=10.0 L1": 1
+    }
+  },
+  "D words + meaning": {
+    "general P @0.8": 0.9150193361552456,
+    "good kept @0.8": 0.7768518518518519,
+    "weird per 100 served": 8.498066384475445,
+    "AP general": 0.9115407917253271,
+    "macro f1": 0.7123355569983464,
+    "blind spot blocked": 0.4375,
+    "general P": 0.8407576639340979,
+    "general R": 0.9527777777777778,
+    "fixable P": 0.709196463384442,
+    "fixable R": 0.6141732283464567,
+    "unsalvageable P": 0.7017741182894949,
+    "unsalvageable R": 0.503030303030303,
+    "macro f1 spread": 0.01333595048597385,
+    "blind spot n": 16,
+    "tuning picks": {
+      "C=1.0 L2": 8,
+      "C=1.0 L1": 6,
+      "C=0.1 L2": 1
+    }
+  }
+}
