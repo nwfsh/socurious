@@ -12,6 +12,10 @@ pool = ConnectionPool(
     open=False,
 )
 
+# directed classifier (ADR 012/013): only serve questions the model is >= 80% sure are general
+# NULL p_general = not classified yet, not served either. kept in sync with SERVE_THRESHOLD in src/transform/filters.py
+SERVE_THRESHOLD = 0.8
+
 def fetch_random_question(
         topic: list[str] | None = None,
         min_intimacy: float | None = None,
@@ -19,8 +23,8 @@ def fetch_random_question(
         ):
     with pool.connection() as conn:
 
-        conditions = []
-        params = []
+        conditions = ["q.p_general >= %s"]
+        params = [SERVE_THRESHOLD]
 
         if topic:
             # join %s by the number of topics written, eg: placeholders = '%s,%s'
@@ -38,25 +42,16 @@ def fetch_random_question(
             conditions.append("q.intimacy_score <= %s")
             params.append(max_intimacy)
 
-        where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
-
-        if conditions:
-            row = conn.execute(f"""
-                SELECT q.id, q.text, q.intimacy_score
-                FROM questions q
-                JOIN question_category qc ON q.id = qc.question_id
-                JOIN categories c ON qc.category_id = c.id
-                {where_clause}
-                ORDER BY random()
-                LIMIT 1
-            """, params).fetchone()
-        else:
-            row = conn.execute("""
-                SELECT id, text, intimacy_score
-                FROM questions
-                ORDER BY random()
-                LIMIT 1
-            """).fetchone()
+        # categories only joined when filtering by topic, so questions without a category still show up
+        topic_join = "JOIN question_category qc ON q.id = qc.question_id JOIN categories c ON qc.category_id = c.id" if topic else ""
+        row = conn.execute(f"""
+            SELECT DISTINCT q.id, q.text, q.intimacy_score, random() AS r
+            FROM questions q
+            {topic_join}
+            WHERE {' AND '.join(conditions)}
+            ORDER BY r
+            LIMIT 1
+        """, params).fetchone()
 
     return {"id": row[0], "text": row[1], "intimacy_score": float(row[2])} if row else None
 
@@ -67,8 +62,8 @@ def fetch_random_questions(
         limit: int = 12):
     with pool.connection() as conn:
 
-        conditions = []
-        params = []
+        conditions = ["q.p_general >= %s"]
+        params = [SERVE_THRESHOLD]
 
         if topic:
             placeholders = ','.join(['%s'] * len(topic))
@@ -83,27 +78,18 @@ def fetch_random_questions(
             conditions.append("q.intimacy_score <= %s")
             params.append(max_intimacy)
 
-        if conditions:
-            topic_join = "JOIN question_category qc ON q.id = qc.question_id JOIN categories c ON qc.category_id = c.id" if topic else ""
-            where_clause = f"WHERE {' AND '.join(conditions)}"
-            rows = conn.execute(f"""
-                WITH matching AS (
-                    SELECT DISTINCT q.id, q.text, q.intimacy_score
-                    FROM questions q
-                    {topic_join}
-                    {where_clause}
-                )
-                SELECT id, text, intimacy_score
-                FROM matching
-                ORDER BY random()
-                LIMIT %s
-            """, params + [limit]).fetchall()
-        else:
-            rows = conn.execute("""
-                SELECT id, text, intimacy_score
-                FROM questions
-                ORDER BY random()
-                LIMIT %s
-            """, (limit,)).fetchall()
+        topic_join = "JOIN question_category qc ON q.id = qc.question_id JOIN categories c ON qc.category_id = c.id" if topic else ""
+        rows = conn.execute(f"""
+            WITH matching AS (
+                SELECT DISTINCT q.id, q.text, q.intimacy_score
+                FROM questions q
+                {topic_join}
+                WHERE {' AND '.join(conditions)}
+            )
+            SELECT id, text, intimacy_score
+            FROM matching
+            ORDER BY random()
+            LIMIT %s
+        """, params + [limit]).fetchall()
 
     return [{"id": r[0], "text": r[1], "intimacy_score": float(r[2])} for r in rows]
