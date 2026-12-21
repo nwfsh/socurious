@@ -3,7 +3,7 @@ import psycopg
 import numpy as np
 from collections import Counter
 from dotenv import load_dotenv
-from src.transform.filters import should_reject
+from src.transform.filters import should_reject, directed_classify
 from src.transform.classify import classify_intimacy
 from sentence_transformers import SentenceTransformer, util
 
@@ -60,11 +60,12 @@ def load_clean_questions():
                                  ("near_duplicate", raw_id))
                     continue
 
-            ## if not similiar, now u can insert !
+            ## if not similiar, now u can insert ! with the directed classifier's call, so the api can filter on it
+            directed_label, p_general = directed_classify(cleaned_question)
             result = conn.execute(
-                """INSERT INTO questions (raw_question_id, text, intimacy_score)
-                   VALUES (%s, %s, %s) RETURNING id""",
-                (raw_id, cleaned_question, intimacy)
+                """INSERT INTO questions (raw_question_id, text, intimacy_score, directed_label, p_general)
+                   VALUES (%s, %s, %s, %s, %s) RETURNING id""",
+                (raw_id, cleaned_question, intimacy, directed_label, round(p_general, 3))
             )
             question_id = result.fetchone()[0]
 
