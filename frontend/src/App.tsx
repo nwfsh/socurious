@@ -141,7 +141,7 @@ function PlayersPopup({ initial, onDone }: { initial: string[], onDone: (names: 
           )}
         </div>
         <div className="relative flex items-center justify-between pt-1 text-sm">
-          <button type="button" onClick={() => onDone(DEFAULT_PLAYERS)} className="text-white/70 underline underline-offset-4 hover:text-white">just the two of us</button>
+          <button type="button" onClick={() => onDone(DEFAULT_PLAYERS)} className="text-white/70 underline underline-offset-4 hover:text-white">default</button>
           <button type="submit" className="px-4 py-1.5 bg-white font-medium" style={{ color: INK }}>let's play</button>
         </div>
       </form>
@@ -387,12 +387,16 @@ useEffect(() => {
   loadQuestions()
 }, [])
 
-// ask who's playing the first time the box opens in a session
+// ask who's playing the first time the box opens in a session, once the intimacy menu's intro sweep (the band gliding
+// down the rows, ~1.5s plus settling) has finished
+const PLAYERS_DELAY_MS = 2100
 useEffect(() => {
-  if (opened && !asked.current) {
+  if (!opened || asked.current) return
+  const timer = window.setTimeout(() => {
     asked.current = true
     setAskPlayers(true)
-  }
+  }, PLAYERS_DELAY_MS)
+  return () => clearTimeout(timer)
 }, [opened])
 
 // darken the page with the level, eased so it feels like sinking
@@ -479,7 +483,7 @@ const menu = (title: string, items: { text: string, marquee: string }[], active:
 // ]
 
 const controls = (
-    <div className="flex flex-col justify-between gap-4 h-full w-full max-w-xs" style={fadeIn}>
+    <div className="flex flex-col gap-8 h-full w-full max-w-xs" style={fadeIn}>
         <div className="flex flex-col gap-6">
         {/* how to play, off for now (see HOW_TO_PLAY)
         <section>

@@ -134,7 +134,7 @@ const rect=(p,w,h,r,a)=>el('rect',{x:-w/2,y:-h/2,width:w,height:h,rx:r,...a},p);
 svg.replaceChildren();
 const stage=el('g',{},svg);
 // "click to start", in small grey text just above the closed box; only while it's shut and still (see pose)
-const hint=el('text',{x:0,y:-133,'font-size':10,'text-anchor':'middle'},stage);hint.textContent='click to start';
+const hint=el('text',{x:0,y:-133,'font-size':10,'text-anchor':'middle'},stage);hint.textContent='Click to start.';
 hint.style.cssText='fill:#a1a1aa;font-family:Cantarell,sans-serif;letter-spacing:.04em;transition:opacity .4s ease;pointer-events:none';
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const specks=(p,w,h,n,fill)=>{let d='';for(let i=0;i<n;i++){const r=.25+rnd()*.5;d+=`M${((rnd()-.5)*w).toFixed(1)} ${((rnd()-.5)*h).toFixed(1)}h${r.toFixed(2)}v${(r*.8).toFixed(2)}h-${r.toFixed(2)}z`}el('path',{d,fill},p)};
