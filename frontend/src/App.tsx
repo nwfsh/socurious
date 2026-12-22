@@ -642,7 +642,7 @@ return (
                         {box()}
                         {/* tagline, goodbye and session count: under the box, where the wordmark sits once it's open (they never
                             show at the same time), left aligned. they slide in and fade out there just like on wide screens */}
-                        <div className="absolute inset-x-0 -bottom-48 h-56 px-12 pointer-events-none">{beside('text-left')}</div>
+                        <div className="absolute inset-x-0 h-56 px-12 pointer-events-none" style={{ bottom: '-22.3svh' }}>{beside('text-left')}</div>
                     </div>
                 </div>
                 <div className="w-full flex justify-center px-6 pt-2">{controls(false)}</div>

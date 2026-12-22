@@ -1,7 +1,8 @@
 // @ts-nocheck
 // FlowingMenu from React Bits (JS + CSS variant), used to pick the intimacy level
-// kept as-is apart from this header, the loose export type at the bottom, resetting raf in the unmount cleanup, and a
-// `wrapBand` option (each scrolling copy of the band's text wraps onto two lines, bigger)
+// kept as-is apart from this header, the loose export type at the bottom, resetting raf in the unmount cleanup, a
+// `wrapBand` option (each scrolling copy of the band's text wraps onto two lines, bigger), and on touch the band
+// lets go of a tapped row after a moment instead of staying stuck there
 // the selected row's colour and the wrapped band text's style are socurious additions at the bottom of FlowingMenu.css
 'use client';
 
@@ -533,6 +534,10 @@ function FlowingMenu({
       if (event.pointerType !== 'touch') return;
       stopIntro();
       goTo(index, halfOf(event.clientY, index));
+      // socurious: a finger never leaves like a mouse does, so the band would stay stuck on the tapped row and look
+      // selected. show it briefly (long enough to read the description), then let it go
+      clearTimeout(engine.current.touchRelease);
+      engine.current.touchRelease = setTimeout(() => releaseRef.current('bottom'), 1400);
     },
     onFocus: event => {
       if (!event.currentTarget.matches(':focus-visible')) return;

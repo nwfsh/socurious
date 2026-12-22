@@ -53,6 +53,7 @@
   text-decoration: none;
   outline: none;
   cursor: pointer;
+  touch-action: manipulation; /* socurious: no double-tap-zoom delay on phones */
   transition: opacity 0.45s ease;
   -webkit-tap-highlight-color: transparent;
 }
