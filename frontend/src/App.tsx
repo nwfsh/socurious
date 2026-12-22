@@ -216,6 +216,9 @@ const closeBox = useRef<(() => void) | null>(null)
 const swapBox = useRef<((load: (reopen: () => void) => void, open?: boolean, slow?: boolean) => void) | null>(null)
 // mid-swap: no goodbye or tagline, and the controls stay put
 const [swapping, setSwapping] = useState(false)
+// phones, ending a session: stay up while the cards go back in and the words show; once they're gone, the shut box
+// glides down to the middle, then slides off to the left (CardBox waits for it), and the new box comes in there
+const [holdUp, setHoldUp] = useState(false)
 // once a level or special deck is picked, decks come in a dark grey box with its name on the cover
 const [boxTitle, setBoxTitle] = useState<string | null>(null)
 const swappingRef = useRef(false)
@@ -302,6 +305,7 @@ function onShow(q: string) {
 const SUMMARY_MS = 2200, GAP_MS = 750, BYE_MS = 2150, FADE_MS = 700
 function endSession() {
   toTop()
+  setHoldUp(true)
   setSummary(seen.current.size)
   seen.current = new Set()
   asked.current = false  // the next session asks who's playing again
@@ -314,13 +318,14 @@ function endSession() {
     window.setTimeout(() => setBye('on'), SUMMARY_MS + GAP_MS),
     window.setTimeout(() => setBye('leaving'), SUMMARY_MS + GAP_MS + BYE_MS - FADE_MS),
     window.setTimeout(() => setBye('off'), SUMMARY_MS + GAP_MS + BYE_MS),
+    window.setTimeout(() => setHoldUp(false), SUMMARY_MS + GAP_MS + BYE_MS),
   ]
   setLevel(null)
   setDeck(null)
   setBoxTitle(null)
   const next = fetchDeck(null, null)
   const finish = () => { ending.current = false }
-  if (!swapBox.current) return void next.then(q => { if (q) setQuestions(q); finish() })
+  if (!swapBox.current) return void next.then(q => { setHoldUp(false); if (q) setQuestions(q); finish() })
   swapBox.current(async reopen => {
     const q = await next
     if (q) setQuestions(q)
@@ -439,12 +444,14 @@ const beside = (className = '') => (
             {/* same size as the tagline and goodbye (FitTagline sizes every message from the tagline) */}
             {(bye === 'summary' || bye === 'between') && (
                 <FitTagline
-                    text={summary === 0 ? 'No questions this time.' : <>You went through <span style={{ color: MAROON }}>{summary}</span> question{summary === 1 ? '' : 's'}.</>}
+                    text={summary === 0 ? 'No questions this time.' : isWide
+                        ? <>You went through <span style={{ color: MAROON }}>{summary}</span> question{summary === 1 ? '' : 's'}.</>
+                        : <>You went<br />through<br /><span style={{ color: MAROON }}>{summary}</span><br />question{summary === 1 ? '' : 's'}.</>}
                     delay={0} duration={1100} className={className}
                 />
             )}
         </div>
-        <div className="absolute inset-0" style={byeFade}>{(bye === 'on' || bye === 'leaving') && <FitTagline text={GOODBYE} delay={0} duration={1100} className={className} />}</div>
+        <div className="absolute inset-0" style={byeFade}>{(bye === 'on' || bye === 'leaving') && <FitTagline text={isWide ? GOODBYE : <>Hope to<br />see you<br />around<br />again.</>} delay={0} duration={1100} className={className} />}</div>
     </div>
 )
 
@@ -492,8 +499,8 @@ const menu = (title: string, items: { text: string, marquee: string }[], active:
 // ]
 
 // phones: how far the top part (tagline + box) sits down while the box is shut, and how far up once it's open
-const PHONE_SHUT_DROP = 'calc(18svh - 40px)', PHONE_OPEN_LIFT = '0px'
-const phoneShut = !(opening || opened || swapping)
+const PHONE_SHUT_DROP = 'calc(18svh + 16px)', PHONE_OPEN_LIFT = '0px'
+const phoneShut = !(opening || opened || swapping || holdUp)
 
 // whose turn (on phones it sits above the box instead of in the controls)
 const turnHeader = (
@@ -626,17 +633,17 @@ return (
             // phones: everything centred in one column. the tagline, goodbye and session count at the top, the box and
             // cards in the middle with the wordmark under them, then the levels and end session (no whose turn on phones)
             <div className="flex flex-col items-center pb-10">
-                {/* closed: the box sits in the middle of the screen with the words just above it. opening, it all glides up
-                    so the open cards sit high and the settings come up under them (and back down when the box closes) */}
-                <div className="w-full" style={{ marginTop: phoneShut ? PHONE_SHUT_DROP : PHONE_OPEN_LIFT, transition: 'margin-top 1.1s cubic-bezier(0.22, 1, 0.36, 1)' }}>
-                <div className="relative w-full h-24 px-6 pt-6">
-                    {/* whose turn, off on phones for now (too much clutter on a small screen). to bring back, uncomment
-                    <div className="absolute inset-x-0 top-6 flex justify-center" style={fadeIn}>{turnHeader}</div>
-                    */}
-                    {/* tagline, goodbye and session count: left aligned, sitting a bit lower, nearer the box */}
-                    {beside('text-left')}
-                </div>
-                <div className="w-full -mt-2" style={{ height: '64svh' }}>{box()}</div>
+                {/* closed: the box sits in the middle of the screen. opening, it all glides up so the open cards sit high and
+                    the settings come up under them (and back down when the box closes) */}
+                <div className="w-full pt-6" style={{ marginTop: phoneShut ? PHONE_SHUT_DROP : PHONE_OPEN_LIFT, transition: 'margin-top 1.1s cubic-bezier(0.22, 1, 0.36, 1)' }}>
+                    {/* whose turn, off on phones for now (too much clutter on a small screen). to bring back, put this back
+                        above the box: <div className="flex justify-center" style={fadeIn}>{turnHeader}</div> */}
+                    <div className="relative w-full" style={{ height: '64svh' }}>
+                        {box()}
+                        {/* tagline, goodbye and session count: under the box, where the wordmark sits once it's open (they never
+                            show at the same time), left aligned. they slide in and fade out there just like on wide screens */}
+                        <div className="absolute inset-x-0 -bottom-48 h-56 px-12 pointer-events-none">{beside('text-left')}</div>
+                    </div>
                 </div>
                 <div className="w-full flex justify-center px-6 pt-2">{controls(false)}</div>
                 {footer}
