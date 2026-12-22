@@ -105,6 +105,21 @@ def directed_classify(question: str) -> tuple[str, float]:
     return str(classes[probs.argmax()]), float(probs[classes.index("general")])
 
 
+## the personal classifier (ADR 014): embeddings -> logreg. NOT a reject: every question gets its p_personal stored,
+## and the api only serves p_personal >= 0.7. the rest stay in the table for a discussion deck later
+PERSONAL_THRESHOLD = 0.7
+_personal_model = None
+
+
+def personal_classify(question: str) -> float:
+    """P(personal) for an already cleaned question"""
+    global _personal_model
+    if _personal_model is None:
+        from src.ml.personal.model import load_or_train
+        _personal_model = load_or_train()
+    return float(_personal_model.predict_proba([question])[0][list(_personal_model.classes_).index(True)])
+
+
 ## takes an already cleaned question from format_reject, not a raw title
 ## reasons keep the label so the rewriter can find the fixable ones later:
 ##   directed_fixable / directed_unsalvageable, or directed_unsure = leans general but under 80% sure

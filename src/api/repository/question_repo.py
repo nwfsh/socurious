@@ -15,6 +15,9 @@ pool = ConnectionPool(
 # directed classifier (ADR 012/013): only serve questions the model is >= 80% sure are general
 # NULL p_general = not classified yet, not served either. kept in sync with SERVE_THRESHOLD in src/transform/filters.py
 SERVE_THRESHOLD = 0.8
+# personal classifier (ADR 014): and only questions it's >= 70% sure are personal (about the person answering)
+# NULL p_personal isn't served either. kept in sync with PERSONAL_THRESHOLD in src/transform/filters.py
+PERSONAL_THRESHOLD = 0.7
 
 def fetch_random_question(
         topic: list[str] | None = None,
@@ -23,8 +26,8 @@ def fetch_random_question(
         ):
     with pool.connection() as conn:
 
-        conditions = ["q.p_general >= %s"]
-        params = [SERVE_THRESHOLD]
+        conditions = ["q.p_general >= %s", "q.p_personal >= %s"]
+        params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD]
 
         if topic:
             # join %s by the number of topics written, eg: placeholders = '%s,%s'
@@ -62,8 +65,8 @@ def fetch_random_questions(
         limit: int = 12):
     with pool.connection() as conn:
 
-        conditions = ["q.p_general >= %s"]
-        params = [SERVE_THRESHOLD]
+        conditions = ["q.p_general >= %s", "q.p_personal >= %s"]
+        params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD]
 
         if topic:
             placeholders = ','.join(['%s'] * len(topic))
