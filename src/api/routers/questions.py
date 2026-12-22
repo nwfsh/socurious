@@ -5,8 +5,11 @@ from typing import List
 
 router = APIRouter()
 
+# per visitor (ip). each deck load or topic / intimacy change is one request
+RATE_LIMIT = "60/minute"
+
 @router.get("/random")
-@limiter.limit("12/minute")
+@limiter.limit(RATE_LIMIT)
 def random_question(
         request: Request,
         topic: List[str] | None = Query(None, max_length=20),
@@ -17,7 +20,7 @@ def random_question(
     return get_random_question(topic=topic, min_intimacy=min_intimacy, max_intimacy=max_intimacy)
 
 @router.get("/random/batch")
-@limiter.limit("12/minute")
+@limiter.limit(RATE_LIMIT)
 def random_questions(
         request: Request,
         topic: List[str]| None = Query(None, max_length=20),
