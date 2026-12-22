@@ -49,9 +49,12 @@ type Props = {
   // read when a deck mounts, so a new cover shows on the next deck (e.g. the next level's box)
   // sizeWith: every title in the set, so they all print at the size of the longest one
   cover?: { title: string, sub?: string, grey?: boolean, sizeWith?: string[] }
+  // phones: the box and cards stay centred, the cover slides left off the screen (no room beside the deck), and
+  // the wordmark sits flat under the cards. changing it rebuilds the drawing
+  mobile?: boolean
 }
 
-export default function CardBox({ questions, onOpenChange, onOpeningChange, onDeckEnd, onShow, onProgress, closeRef, swapRef, showTitle = false, cover, side, beside }: Props) {
+export default function CardBox({ questions, mobile = false, onOpenChange, onOpeningChange, onDeckEnd, onShow, onProgress, closeRef, swapRef, showTitle = false, cover, side, beside }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const wasOpen = useRef(false)
   const report = useRef(onOpenChange)
@@ -85,12 +88,12 @@ export default function CardBox({ questions, onOpenChange, onOpeningChange, onDe
     const stop = mount(root.current, questions, wasOpen.current && !pending.current, open => {
       wasOpen.current = open
       report.current?.(open)
-    }, opening => reportOpening.current?.(opening), () => reportEnd.current?.(), closeRef, api, coverNow.current, titleOn.current, q => reportShow.current?.(q), (n, total) => reportProgress.current?.(n, total))
+    }, opening => reportOpening.current?.(opening), () => reportEnd.current?.(), closeRef, api, coverNow.current, titleOn.current, q => reportShow.current?.(q), (n, total) => reportProgress.current?.(n, total), mobile)
     deck.current = api
     const p = pending.current
     if (p) api.enter(p.open, () => { pending.current = null })
     return stop
-  }, [questions])
+  }, [questions, mobile])
 
   useEffect(() => { deck.current?.setTitle(showTitle) }, [showTitle])
 
@@ -109,7 +112,7 @@ export default function CardBox({ questions, onOpenChange, onOpeningChange, onDe
   )
 }
 
-function mount(rootEl, QUESTIONS, startOpen, onOpen, onOpening, onDeckEnd, closeRef, api, cover, title0, onShow, onProgress) {
+function mount(rootEl, QUESTIONS, startOpen, onOpen, onOpening, onDeckEnd, closeRef, api, cover, title0, onShow, onProgress, mobile) {
 // ---------- Edit these ----------
 const TITLE='SoCurious';
 const INK='#4a181d',LINE=.6;             // line colour and thickness (reference: 1.1)
@@ -166,7 +169,8 @@ const word=el('text',{class:'w',transform:'rotate(90)','font-size':90},lid.top);
 const sub=el('text',{class:'by',transform:'rotate(90)',x:0,'font-size':11},lid.top);sub.textContent=cover?.sub||'';sub.style.fill=BOX.lines;
 // the page wordmark sits outside the stage, so it stays put when decks slide, and its showing is up to the page
 // (api.setTitle), which fades it with the controls rather than with the box
-const print=el('g',{}),stamp=el('text',{class:'w',transform:'rotate(90)'},print);stamp.textContent=TITLE;stamp.style.fill=INK;
+// the page wordmark: rotated beside the deck, or flat under the cards on phones
+const print=el('g',{}),stamp=el('text',mobile?{class:'w'}:{class:'w',transform:'rotate(90)'},print);stamp.textContent=TITLE;stamp.style.fill=INK;
 // a new deck (mid-swap) rebuilds the drawing, so the wordmark starts in whatever state the page has it in, with the
 // fade only switched on after the first frames, so it doesn't blink out and fade back in
 svg.insertBefore(print,stage);print.style.opacity=title0?'1':'0';
@@ -185,7 +189,8 @@ function lettering(){if(lettered)return;lettered=true;const room=cover?.sub?H-30
  if(cover?.sizeWith){let z=999;for(const w of cover.sizeWith){word.textContent=w;fitText(word,room);z=Math.min(z,+word.getAttribute('font-size'))}
   word.textContent=cover.title;word.setAttribute('font-size',z);word.setAttribute('y',(z*.31).toFixed(1))}
  else fitText(word,room);sub.setAttribute('y',(+word.getAttribute('y')+(+word.getAttribute('font-size'))*.3+12).toFixed(1));  // under the descenders (y, g)
-fitText(stamp,H*1.1);specks(lid.top,60,H+16,420,BOX.cover);specks(print,80,H*1.1+8,520,'#fafafa');
+if(mobile){fitText(stamp,W*1.05);specks(print,W*1.05+8,70,420,'#fafafa')}else{fitText(stamp,H*1.1);specks(print,80,H*1.1+8,520,'#fafafa')}
+specks(lid.top,60,H+16,420,BOX.cover);
  // question text: the site's card text (16px Cantarell, medium, relaxed line height), whatever the drawing scale;
  // long questions shrink until all their lines fit inside the card
  for(const c of cards){const m=el('text',{class:'q'},c.g);let fs=Math.min(16*unit,15),rows;
@@ -205,9 +210,10 @@ function pose(){hint.style.opacity=t===0&&dir===0?'1':'0';
  const slide=seg(t,T.slide),turn=seg(t,T.turn),lift=seg(t,T.lift),aside=seg(t,T.aside),out=seg(t,T.out),set=seg(t,T.settle);
  // closed box: middle of the page, slides left onto the deck's spot, then turns there
  const a=mix(-90,0,turn),up=lift*(1-set),dx=mix(0,deckX,slide);
- lid.place(dx-ASIDE*aside,mix(-14,-6,set)-26*up+fall(0),a,mix(22,10,set)+44*up);
+ // the cover comes off to the left; on phones there's no room beside the deck, so it slides on off the screen
+ lid.place(dx-(mobile?vwNow/2+W:ASIDE)*aside,mix(-14,-6,set)-26*up+fall(0),a,mix(22,10,set)+44*up);
  tray.place(dx,-2+fall(.12),a,12);
- print.setAttribute('transform',`translate(${lidX} 4)`);
+ print.setAttribute('transform',mobile?`translate(0 ${(4+H*.55+46).toFixed(1)})`:`translate(${lidX} 4)`);  // phones: under the cards
  // coming out, the cards rise and fan up into a straight stack; settling (after the box has gone), they tilt and
  // drop into the messy pile
  for(const c of cards){const s=c.slot,o=out,
@@ -221,7 +227,7 @@ function size(){const w=svg.clientWidth,h=svg.clientHeight;if(!w||!h)return;unit
  svg.setAttribute('viewBox',`${-vw/2} ${-tall/2} ${vw} ${tall}`);
  // wide screens: the deck sits left of centre with the wordmark and side panel after it; far enough right that the
  // cover, off to the deck's left, stays on screen. phones keep the reference's spots
- wide=clamp((vw-340)/210,0,1);deckX=mix(-36,Math.max(-110,-vw/2+381),wide);lidX=deckX+mix(158,165,wide);
+ wide=clamp((vw-340)/210,0,1);deckX=mobile?0:mix(-36,Math.max(-110,-vw/2+381),wide);lidX=deckX+mix(158,165,wide);
  // side panel: right of the wordmark, from the top of the settled cards to their bottom (top card: centre 4, 1.1x tall)
  const side=$('side');if(side){const half=H*1.1/2;side.style.left=`calc(50% + ${((lidX+60)/unit).toFixed(1)}px)`;
   side.style.top=`calc(50% + ${((4-half)/unit).toFixed(1)}px)`;side.style.height=`${(2*half/unit).toFixed(1)}px`}

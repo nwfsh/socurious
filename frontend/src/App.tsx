@@ -409,7 +409,7 @@ useEffect(() => {
 
 const box = (side?: ReactNode, beside?: ReactNode) => (
     <div className="relative w-full h-full">
-        {texts.length > 0 && <CardBox questions={texts} side={side} beside={beside} onOpenChange={onOpened} onOpeningChange={onOpening} onDeckEnd={() => loadQuestions()} onShow={onShow} onProgress={onProgress} closeRef={closeBox} swapRef={swapBox} showTitle={showControls} cover={boxTitle === null ? undefined : { title: boxTitle, sub: 'SoCurious', grey: true, sizeWith: COVER_TITLES }} />}
+        {texts.length > 0 && <CardBox questions={texts} mobile={!isWide} side={side} beside={beside} onOpenChange={onOpened} onOpeningChange={onOpening} onDeckEnd={() => loadQuestions()} onShow={onShow} onProgress={onProgress} closeRef={closeBox} swapRef={swapBox} showTitle={showControls} cover={boxTitle === null ? undefined : { title: boxTitle, sub: 'SoCurious', grey: true, sizeWith: COVER_TITLES }} />}
         {texts.length === 0 && (
             <p className="absolute inset-0 flex items-center justify-center text-sm text-zinc-500 text-center px-6">
                 {loading ? 'loading...' : error ? 'the server is waking up, give it a few seconds and refresh' : ''}
@@ -484,7 +484,68 @@ const menu = (title: string, items: { text: string, marquee: string }[], active:
 //     'Hit end session to see how far you got.',
 // ]
 
-const controls = (
+// whose turn (on phones it sits above the box instead of in the controls)
+const turnHeader = (
+    <section>
+        {/* whose turn: the name big and "turn" small, and a small "+" to add players */}
+        <p className="text-zinc-800 leading-none" style={{ fontFamily: "'Fraunces', serif" }}>
+            <span className="text-5xl">{possessive(players[turn] ?? '')}</span>
+            <span className="text-base text-zinc-500 ml-2">turn</span>
+            {/* a small thin "+" that opens the who's playing pop-up (reads as "add people") */}
+            <button onClick={() => setAskPlayers(true)} aria-label="add players" title="add players" className="add-players ml-2 align-middle">
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" /></svg>
+            </button>
+            <style>{`
+                .add-players svg { display: block; fill: none; stroke: ${MAROON}; stroke-width: 1.6; stroke-linecap: round; transition: transform 200ms ease }
+                .add-players:hover svg { transform: rotate(90deg) scale(1.15) }
+                .add-players:focus-visible { outline: 1px solid ${MAROON}; outline-offset: 2px; border-radius: 4px }
+            `}</style>
+            {/* pencil edit icon, off for now (2026-12-22): a maroon pencil tilted on a diagonal, its point aimed down-left at
+                "turn", with white details (graphite point, wavy wood edge, a line along the body, bands on the metal end).
+                to bring back, uncomment it and drop the "+" above
+            <button onClick={() => setAskPlayers(true)} aria-label="edit who's playing" title="edit who's playing" className="edit-names ml-1 align-middle">
+                <svg viewBox="0 0 40 14" width="21" height="7.5" aria-hidden="true">
+                    <path className="body" d="M1 7L10 2h21v10H10z" />
+                    <rect className="body" x="31" y="2" width="4" height="10" />
+                    <path className="body" d="M35 2h2.5a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H35z" />
+                    <path className="tip" d="M1 7l3.2-1.8v3.6z" />
+                    <path className="lines" d="M10 2q-1.1 1.25 0 2.5q-1.1 1.25 0 2.5q-1.1 1.25 0 2.5q-1.1 1.25 0 2.5 M10.6 7H30.4 M31 2v10 M32.6 2.4v9.2 M34 2.4v9.2 M35 2v10" />
+                </svg>
+            </button>
+            <style>{`
+                .edit-names svg { display: block; transform: rotate(-40deg); transition: transform 200ms ease }
+                .edit-names .body { fill: ${MAROON}; stroke: ${MAROON}; stroke-width: 1; stroke-linejoin: round; transition: fill 200ms ease, stroke 200ms ease }
+                .edit-names .lines { fill: none; stroke: #fff; stroke-width: 0.8; stroke-linecap: round; stroke-linejoin: round }
+                .edit-names .tip { fill: #fff }
+                .edit-names:hover svg { transform: translate(-1px, 1px) rotate(-34deg) }
+                .edit-names:hover .body { fill: #3d0d16; stroke: #3d0d16 }
+                .edit-names:focus-visible { outline: 1px solid ${MAROON}; outline-offset: 2px; border-radius: 4px }
+            `}</style>
+            */}
+        </p>
+        {/* text "edit" link under the turn, off for now (the "+" does this). to bring back, uncomment
+        <button onClick={() => setAskPlayers(true)} className="block mt-1.5 text-sm underline-offset-4 hover:underline" style={{ color: MAROON }}>
+            edit
+        </button>
+        */}
+    </section>
+)
+
+// withTurn: false on phones, where whose turn sits above the box
+// on wide screens it's fixed to the bottom; on phones it comes last on the page, so it never covers the controls
+const footer = (
+    <footer className={`${isWide ? 'fixed bottom-0 left-0' : 'relative mt-6'} w-full text-center text-xs text-zinc-500 pb-3 pointer-events-none z-10`}>
+        questions sourced from{" "}
+        <a href="https://reddit.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-300 pointer-events-auto">
+            reddit
+        </a>{" "}and{" "}
+        <a href="https://lemmy.world/c/asklemmy" target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-300 pointer-events-auto">
+            lemmy
+        </a>
+    </footer>
+)
+
+const controls = (withTurn = true) => (
     <div className="flex flex-col gap-8 h-full w-full max-w-xs" style={fadeIn}>
         <div className="flex flex-col gap-6">
         {/* how to play, off for now (see HOW_TO_PLAY)
@@ -502,49 +563,7 @@ const controls = (
         */}
 
         {/* the deck's progress: a book goes on the shelf for every card gone through */}
-        <section>
-            {/* whose turn: the name big and "turn" small, and a small "+" to add players */}
-            <p className="text-zinc-800 leading-none" style={{ fontFamily: "'Fraunces', serif" }}>
-                <span className="text-5xl">{possessive(players[turn] ?? '')}</span>
-                <span className="text-base text-zinc-500 ml-2">turn</span>
-                {/* a small thin "+" that opens the who's playing pop-up (reads as "add people") */}
-                <button onClick={() => setAskPlayers(true)} aria-label="add players" title="add players" className="add-players ml-2 align-middle">
-                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" /></svg>
-                </button>
-                <style>{`
-                    .add-players svg { display: block; fill: none; stroke: ${MAROON}; stroke-width: 1.6; stroke-linecap: round; transition: transform 200ms ease }
-                    .add-players:hover svg { transform: rotate(90deg) scale(1.15) }
-                    .add-players:focus-visible { outline: 1px solid ${MAROON}; outline-offset: 2px; border-radius: 4px }
-                `}</style>
-                {/* pencil edit icon, off for now (2026-12-22): a maroon pencil tilted on a diagonal, its point aimed down-left at
-                    "turn", with white details (graphite point, wavy wood edge, a line along the body, bands on the metal end).
-                    to bring back, uncomment it and drop the "+" above
-                <button onClick={() => setAskPlayers(true)} aria-label="edit who's playing" title="edit who's playing" className="edit-names ml-1 align-middle">
-                    <svg viewBox="0 0 40 14" width="21" height="7.5" aria-hidden="true">
-                        <path className="body" d="M1 7L10 2h21v10H10z" />
-                        <rect className="body" x="31" y="2" width="4" height="10" />
-                        <path className="body" d="M35 2h2.5a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H35z" />
-                        <path className="tip" d="M1 7l3.2-1.8v3.6z" />
-                        <path className="lines" d="M10 2q-1.1 1.25 0 2.5q-1.1 1.25 0 2.5q-1.1 1.25 0 2.5q-1.1 1.25 0 2.5 M10.6 7H30.4 M31 2v10 M32.6 2.4v9.2 M34 2.4v9.2 M35 2v10" />
-                    </svg>
-                </button>
-                <style>{`
-                    .edit-names svg { display: block; transform: rotate(-40deg); transition: transform 200ms ease }
-                    .edit-names .body { fill: ${MAROON}; stroke: ${MAROON}; stroke-width: 1; stroke-linejoin: round; transition: fill 200ms ease, stroke 200ms ease }
-                    .edit-names .lines { fill: none; stroke: #fff; stroke-width: 0.8; stroke-linecap: round; stroke-linejoin: round }
-                    .edit-names .tip { fill: #fff }
-                    .edit-names:hover svg { transform: translate(-1px, 1px) rotate(-34deg) }
-                    .edit-names:hover .body { fill: #3d0d16; stroke: #3d0d16 }
-                    .edit-names:focus-visible { outline: 1px solid ${MAROON}; outline-offset: 2px; border-radius: 4px }
-                `}</style>
-                */}
-            </p>
-            {/* text "edit" link under the turn, off for now (the "+" does this). to bring back, uncomment
-            <button onClick={() => setAskPlayers(true)} className="block mt-1.5 text-sm underline-offset-4 hover:underline" style={{ color: MAROON }}>
-                edit
-            </button>
-            */}
-        </section>
+        {withTurn && turnHeader}
 
         <div>
         {menu('Intimacy Level', LEVELS, level ?? undefined, pickLevel)}
@@ -583,28 +602,26 @@ return (
 
         {askPlayers && <PlayersPopup initial={players} onDone={names => { setPlayers(names); setTurn(t => (t < names.length ? t : 0)); setAskPlayers(false) }} />}
 
-        <footer className="fixed bottom-0 left-0 w-full text-center text-xs text-zinc-500 pb-3 pointer-events-none z-10">
-            questions sourced from{" "}
-            <a href="https://reddit.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-300 pointer-events-auto">
-                reddit
-            </a>{" "}and{" "}
-            <a href="https://lemmy.world/c/asklemmy" target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-300 pointer-events-auto">
-                lemmy
-            </a>
-        </footer>
+        {isWide && footer}
 
         {isWide ? (
             <div className="h-svh overflow-hidden pt-6">
                 {box(
-                    <div className="h-full w-[300px] flex flex-col justify-between">{controls}</div>,
+                    <div className="h-full w-[300px] flex flex-col justify-between">{controls()}</div>,
                     beside(),
                 )}
             </div>
         ) : (
-            <div className="flex flex-col items-center">
-                <div className="w-full px-6 pt-8 h-28">{beside('text-center')}</div>
-                <div className="w-full" style={{ height: '80svh' }}>{box()}</div>
-                <div className="w-full flex justify-center px-6 pt-6 pb-16">{controls}</div>
+            // phones: everything centred in one column. whose turn at the top (the tagline, goodbye and session count show
+            // there too), the box and cards in the middle with the wordmark under them, then the levels and end session
+            <div className="flex flex-col items-center pb-10">
+                <div className="relative w-full h-28 px-6 pt-6">
+                    <div className="absolute inset-x-0 top-6 flex justify-center" style={fadeIn}>{turnHeader}</div>
+                    {beside('text-center')}
+                </div>
+                <div className="w-full" style={{ height: '66svh' }}>{box()}</div>
+                <div className="w-full flex justify-center px-6 pt-2">{controls(false)}</div>
+                {footer}
             </div>
         )}
     </>
