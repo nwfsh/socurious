@@ -247,6 +247,9 @@ return (
             questions sourced from{" "}
             <a href="https://reddit.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-300 pointer-events-auto">
                 reddit
+            </a>{" "}and{" "}
+            <a href="https://lemmy.world/c/asklemmy" target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-300 pointer-events-auto">
+                lemmy
             </a>
         </footer>
 
