@@ -1,0 +1,54 @@
+# Labelling guidelines: intimacy levels (depth)
+
+How to give each question its intimacy level: **Surface Level**, **Diving Deeper** or **Abyss**. ADR 016 records *why* we're labelling our own levels; this file records *how*.
+
+**This is a draft for me (Avery) to rewrite in my own words before labelling.** The levels are mine to define.
+
+This file is meant to change. When I make a new call while labelling, I add it to the edge cases with the date. If I change an existing call after labelling has started, I recheck the questions I already labelled of that kind.
+
+## The test
+
+> How much does answering this **reveal** about the person, and how **close** would you need to be to answer it honestly?
+>
+> The deeper levels need you to be **transparent about your own wants, desires, hopes and feelings**. That's what's hard for people, not how serious or wise the topic sounds.
+
+| Level | Meaning | Examples |
+|---|---|---|
+| **Surface Level** | Very simple, everyday things: facts, tastes, habits. You'd answer it with anyone, even someone you just met. | *"What's your favourite soup?"*, *"Can you wiggle your ears?"*, *"What's the last show you binged?"* |
+| **Diving Deeper** | Memories, experiences, feelings, how you see others or the world, and opinions on anything debatable or controversial. You'd answer it with a friend. | *"What's a small memory from childhood that stuck with you?"*, *"What were the best years of your life and why?"*, *"What makes you feel loved?"* |
+| **Abyss** | Vulnerability: being open about what you want and desire, how you see yourself, fears, regrets, insecurities, pain, secrets, things you rarely say out loud. You'd only answer it honestly with someone close. | *"What is your darkest moment?"*, *"What's something you're afraid to admit, even to your closest friends?"*, *"Is there someone you could never move on from?"* |
+
+## Rules
+
+**Label how deep the honest answer goes, not how serious the topic sounds.** *"What's your opinion on death?"* can be answered on the surface; *"Who do you miss most?"* goes deep.
+
+**Opinions on debatable or controversial topics are Diving Deeper**, never Surface. Surface is only simple everyday things. *"Thoughts on situationships?"*, *"Who do you respect more, someone who calls everything fake or a sane person?"*
+
+**Advice is general, so it stays low.** Sharing advice or life lessons reveals little; anyone can give it (*"What's one piece of advice that helped you?"* is Surface). It only goes deep if the question asks what you yourself want or struggle with.
+
+**Secret hopes and fantasies are Abyss**, even when worded playfully (*"your delulu meet-cute fantasy"*).
+
+**Self-perception is Abyss.** Questions about how you see yourself are vulnerable, even when they sound gentle: *"What is something you notice about yourself that others might not?"*
+
+**Sexual questions go wherever they feel right.** There's too much innuendo to keep sex out, so it isn't a separate label. A light or jokey one (*"What's your go-to flirting move?"*) can be Surface or Diving Deeper; a revealing one (*"What do you wish you could tell a partner in bed but never have?"*) can be Abyss.
+
+**When unsure between two levels, pick the lower one.** Someone can always choose to go deeper; landing in Abyss by surprise is worse.
+
+## Edge cases
+
+| # | Question | Level | Why | Added |
+|---|---|---|---|---|
+| 1 | *"If you could go back to your childhood, what's one thing you'd say to your past self?"* | Diving Deeper | Reflective, but often answered lightly. Unsure, so the lower level. | 2026-12-22 |
+| 2 | *"When have you seen an addict change for the best?"* | Diving Deeper | A real experience, but about someone else's change, not your own vulnerability. | 2026-12-22 |
+| 3 | *"What are your thoughts on situationships?"* | Diving Deeper | An opinion on a debatable topic (changed from Surface). | 2026-12-22 |
+| 5 | *"What do men think about insecure women?"* | Diving Deeper | An opinion on a debatable topic. | 2026-12-22 |
+| 6 | *"Who do you respect more, a person who claims everything they don't like is fake, or a sane person?"* | Diving Deeper | An opinion, not a simple everyday thing. | 2026-12-22 |
+| 7 | *"What is your delulu, meet-cute fantasy?"* | Abyss | A secret hope or fantasy is vulnerable, even when the wording is playful. | 2026-12-22 |
+| 4 | *"What is something you notice about yourself that others might not?"* | Abyss | Self-perception is vulnerable. | 2026-12-22 |
+
+## Change log
+
+- 2026-12-22: first draft, before labelling.
+- 2026-12-22: how you see yourself (self-perception) moved from Diving Deeper to Abyss.
+- 2026-12-22: depth = how transparent you have to be about your own wants and desires; advice stays low.
+- 2026-12-22: Surface is only simple everyday things; opinions on debatable or controversial topics are Diving Deeper.
