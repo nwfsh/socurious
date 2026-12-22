@@ -9,10 +9,10 @@ const MAROON = '#53131E'
 // intimacy levels instead of a slider, on the pretrained intimacy score (stored x100 like the old slider)
 // quick fix 2026-12-22: uneven, so Abyss is only the top ~15% (above 0.38) instead of a third. the score rewards
 // sex/partner words over real vulnerability, so these levels get replaced by our own depth labels later
-// bg: the page gets a little darker (neutral grey) the deeper the level
+// bg: the page gets a little darker (neutral grey) the deeper the level. surface stays white like the start
 const LEVELS = [
   // marquee: what's inside, scrolling big (two lines) across the row's band while it's hovered
-  { text: 'Surface Level', marquee: 'light, everyday things anyone can answer', min: -25, max: 10, bg: '#f4f4f5' },
+  { text: 'Surface Level', marquee: 'light, everyday things anyone can answer', min: -25, max: 10, bg: '#ffffff' },
   { text: 'Diving Deeper', marquee: 'memories, feelings and how you see things', min: 10, max: 38, bg: '#e7e7e9' },
   { text: 'Abyss', marquee: 'fears, regrets and what you rarely say', min: 38, max: 100, bg: '#d7d7da' },
 ]
@@ -387,17 +387,19 @@ useEffect(() => {
   loadQuestions()
 }, [])
 
-// ask who's playing the first time the box opens in a session, once the intimacy menu's intro sweep (the band gliding
-// down the rows, ~1.5s plus settling) has finished
-const PLAYERS_DELAY_MS = 2100
-useEffect(() => {
-  if (!opened || asked.current) return
-  const timer = window.setTimeout(() => {
-    asked.current = true
-    setAskPlayers(true)
-  }, PLAYERS_DELAY_MS)
-  return () => clearTimeout(timer)
-}, [opened])
+// the who's playing pop-up only opens from the edit button now (2026-12-22). it used to pop up by itself the first
+// time the box opened each session; to bring that back, uncomment this
+// // ask who's playing the first time the box opens in a session, once the intimacy menu's intro sweep (the band gliding
+// // down the rows, ~1.5s plus settling) has finished
+// const PLAYERS_DELAY_MS = 2100
+// useEffect(() => {
+//   if (!opened || asked.current) return
+//   const timer = window.setTimeout(() => {
+//     asked.current = true
+//     setAskPlayers(true)
+//   }, PLAYERS_DELAY_MS)
+//   return () => clearTimeout(timer)
+// }, [opened])
 
 // darken the page with the level, eased so it feels like sinking
 useEffect(() => {
@@ -501,13 +503,47 @@ const controls = (
 
         {/* the deck's progress: a book goes on the shelf for every card gone through */}
         <section>
-            {/* whose turn: the name big, "turn" small. click it to change who's playing */}
+            {/* whose turn: the name big and "turn" small, and a small "+" to add players */}
             <p className="text-zinc-800 leading-none" style={{ fontFamily: "'Fraunces', serif" }}>
-                <button onClick={() => setAskPlayers(true)} className="text-5xl hover:opacity-80" title="change who's playing">
-                    {possessive(players[turn] ?? '')}
-                </button>
+                <span className="text-5xl">{possessive(players[turn] ?? '')}</span>
                 <span className="text-base text-zinc-500 ml-2">turn</span>
+                {/* a small thin "+" that opens the who's playing pop-up (reads as "add people") */}
+                <button onClick={() => setAskPlayers(true)} aria-label="add players" title="add players" className="add-players ml-2 align-middle">
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" /></svg>
+                </button>
+                <style>{`
+                    .add-players svg { display: block; fill: none; stroke: ${MAROON}; stroke-width: 1.6; stroke-linecap: round; transition: transform 200ms ease }
+                    .add-players:hover svg { transform: rotate(90deg) scale(1.15) }
+                    .add-players:focus-visible { outline: 1px solid ${MAROON}; outline-offset: 2px; border-radius: 4px }
+                `}</style>
+                {/* pencil edit icon, off for now (2026-12-22): a maroon pencil tilted on a diagonal, its point aimed down-left at
+                    "turn", with white details (graphite point, wavy wood edge, a line along the body, bands on the metal end).
+                    to bring back, uncomment it and drop the "+" above
+                <button onClick={() => setAskPlayers(true)} aria-label="edit who's playing" title="edit who's playing" className="edit-names ml-1 align-middle">
+                    <svg viewBox="0 0 40 14" width="21" height="7.5" aria-hidden="true">
+                        <path className="body" d="M1 7L10 2h21v10H10z" />
+                        <rect className="body" x="31" y="2" width="4" height="10" />
+                        <path className="body" d="M35 2h2.5a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H35z" />
+                        <path className="tip" d="M1 7l3.2-1.8v3.6z" />
+                        <path className="lines" d="M10 2q-1.1 1.25 0 2.5q-1.1 1.25 0 2.5q-1.1 1.25 0 2.5q-1.1 1.25 0 2.5 M10.6 7H30.4 M31 2v10 M32.6 2.4v9.2 M34 2.4v9.2 M35 2v10" />
+                    </svg>
+                </button>
+                <style>{`
+                    .edit-names svg { display: block; transform: rotate(-40deg); transition: transform 200ms ease }
+                    .edit-names .body { fill: ${MAROON}; stroke: ${MAROON}; stroke-width: 1; stroke-linejoin: round; transition: fill 200ms ease, stroke 200ms ease }
+                    .edit-names .lines { fill: none; stroke: #fff; stroke-width: 0.8; stroke-linecap: round; stroke-linejoin: round }
+                    .edit-names .tip { fill: #fff }
+                    .edit-names:hover svg { transform: translate(-1px, 1px) rotate(-34deg) }
+                    .edit-names:hover .body { fill: #3d0d16; stroke: #3d0d16 }
+                    .edit-names:focus-visible { outline: 1px solid ${MAROON}; outline-offset: 2px; border-radius: 4px }
+                `}</style>
+                */}
             </p>
+            {/* text "edit" link under the turn, off for now (the "+" does this). to bring back, uncomment
+            <button onClick={() => setAskPlayers(true)} className="block mt-1.5 text-sm underline-offset-4 hover:underline" style={{ color: MAROON }}>
+                edit
+            </button>
+            */}
         </section>
 
         <div>
