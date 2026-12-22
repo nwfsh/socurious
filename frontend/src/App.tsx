@@ -2,14 +2,38 @@
 // it opens, and light controls next to the wordmark that fade in once the box is open (stacked below it on phones)
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import CardBox from './components/CardBox'
-import { Slider } from './components/ui/slider'
+import FlowingMenu from './components/FlowingMenu'
 
 const MAROON = '#53131E'
-const CATEGORIES = [
-  'relationships', 'family and childhood', 'career',
-  'fears and insecurities', 'random everyday questions',
-  'hypothetical scenarios', 'sexual', 'controversial debate', 'advice',
+
+// intimacy levels instead of a slider, on the pretrained intimacy score (stored x100 like the old slider)
+// quick fix 2026-12-22: uneven, so Abyss is only the top ~15% (above 0.38) instead of a third. the score rewards
+// sex/partner words over real vulnerability, so these levels get replaced by our own depth labels later
+// bg: the page gets a little darker (neutral grey) the deeper the level
+const LEVELS = [
+  // marquee: what's inside, scrolling big (two lines) across the row's band while it's hovered
+  { text: 'Surface Level', marquee: 'light, everyday things anyone can answer', min: -25, max: 10, bg: '#f4f4f5' },
+  { text: 'Diving Deeper', marquee: 'memories, feelings and how you see things', min: 10, max: 38, bg: '#e7e7e9' },
+  { text: 'Abyss', marquee: 'fears, regrets and what you rarely say', min: 38, max: 100, bg: '#d7d7da' },
 ]
+// no level picked (the start, a deselect, or after putting the cards back): every question, plain page
+const ANY_LEVEL = { min: -25, max: 100, bg: '#ffffff' }
+const levelOf = (l: number | null) => (l === null ? ANY_LEVEL : LEVELS[l])
+
+// special decks: questions aimed at one group, which the main feed hides (picked by the api, DECKS in question_repo).
+// switched off for now (2026-12-22): intimacy levels make more sense, and the group split isn't reliable enough yet.
+// to bring back: uncomment this, pickDeck, and the Special Decks menu in `controls`, and add DECKS to COVER_TITLES
+// const DECKS = [
+//   { id: 'girls', text: 'Girls Night', marquee: 'just the girls' },
+//   { id: 'guys', text: 'Guys Night', marquee: 'just the guys' },
+//   { id: 'debate', text: 'Debate', marquee: 'coming soon', soon: true },
+// ]
+// every cover title, so they all print at the size of the longest
+const COVER_TITLES = [...LEVELS.map(x => x.text), 'Slow Burn']
+
+// slow burn: a deck from all three levels, easy to deep (this many from each), in its own box
+const SLOW_BURN = [5, 6, 5]
+// const levelIndexOf = (score: number) => LEVELS.findIndex(l => score * 100 >= l.min && score * 100 < l.max)
 
 const TAGLINE = 'Curated questions to grow closer to one another.'
 const GOODBYE = 'Hope to see you around again.'
@@ -19,7 +43,7 @@ const GOODBYE = 'Hope to see you around again.'
 // starting ~1.3s after the box starts opening (as the box finishes turning upright)
 // (sized from the tagline, so the goodbye message shows at the same size)
 function FitTagline({ text = TAGLINE, delay = 1300, duration = 1800, className = '' }: {
-  text?: string; delay?: number; duration?: number; className?: string
+  text?: ReactNode; delay?: number; duration?: number; className?: string
 }) {
   const box = useRef<HTMLDivElement>(null)
   const probe = useRef<HTMLDivElement>(null)
@@ -58,6 +82,73 @@ function FitTagline({ text = TAGLINE, delay = 1300, duration = 1800, className =
   )
 }
 
+const DEFAULT_PLAYERS = ['You', 'Them']
+
+// the wordmark's ink and grain: the same dark maroon and fine light specks CardBox stamps the SoCurious wordmark with
+const INK = '#4a181d'
+const GRAIN = (() => {
+  let seed = 11
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  let d = ''
+  for (let i = 0; i < 900; i++) {
+    const r = 0.3 + rnd() * 0.7
+    d += `M${(rnd() * 300).toFixed(1)} ${(rnd() * 360).toFixed(1)}h${r.toFixed(2)}v${(r * 0.8).toFixed(2)}h-${r.toFixed(2)}z`
+  }
+  return d
+})()
+
+// who's playing: a small square maroon pop-up with a white dotted outline. type names (any number of players), or
+// just play the default two-person game
+function PlayersPopup({ initial, onDone }: { initial: string[], onDone: (names: string[]) => void }) {
+  const custom = initial.join() !== DEFAULT_PLAYERS.join()
+  const [names, setNames] = useState(custom ? initial : ['', ''])
+  const set = (i: number, v: string) => setNames(n => n.map((x, j) => (j === i ? v.slice(0, 14) : x)))
+  const start = () => {
+    const filled = names.map(n => n.trim()).filter(Boolean)
+    onDone(filled.length >= 2 ? filled : filled.length === 1 ? [filled[0], 'Them'] : DEFAULT_PLAYERS)
+  }
+  return (
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/10" onClick={() => onDone(initial)}>
+      <form
+        onClick={e => e.stopPropagation()}
+        onSubmit={e => { e.preventDefault(); start() }}
+        className="relative w-[300px] p-7 text-white flex flex-col gap-4"
+        style={{ backgroundColor: INK, outline: '2px dotted rgba(255,255,255,0.85)', outlineOffset: '-10px', animation: 'tagline-in 500ms cubic-bezier(0.22, 1, 0.36, 1) both' }}
+      >
+        <style>{`@keyframes tagline-in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }`}</style>
+        <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 300 360" preserveAspectRatio="none" aria-hidden="true">
+          <path d={GRAIN} fill="#fafafa" opacity={0.45} />
+        </svg>
+        <h2 className="relative text-3xl leading-none" style={{ fontFamily: "'Fraunces', serif" }}>Who's playing?</h2>
+        <div className="relative flex flex-col gap-2">
+          {names.map((n, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <input
+                autoFocus={i === 0}
+                value={n}
+                onChange={e => set(i, e.target.value)}
+                placeholder={`player ${i + 1}`}
+                aria-label={`player ${i + 1} name`}
+                className="flex-1 bg-transparent border-b border-white/50 focus:border-white outline-none py-1 text-base placeholder:text-white/40"
+              />
+              {names.length > 2 && (
+                <button type="button" onClick={() => setNames(x => x.filter((_, j) => j !== i))} aria-label={`remove player ${i + 1}`} className="text-white/60 hover:text-white text-lg leading-none">×</button>
+              )}
+            </div>
+          ))}
+          {names.length < 8 && (
+            <button type="button" onClick={() => setNames(x => [...x, ''])} className="self-start text-sm text-white/70 hover:text-white">+ add someone</button>
+          )}
+        </div>
+        <div className="relative flex items-center justify-between pt-1 text-sm">
+          <button type="button" onClick={() => onDone(DEFAULT_PLAYERS)} className="text-white/70 underline underline-offset-4 hover:text-white">just the two of us</button>
+          <button type="submit" className="px-4 py-1.5 bg-white font-medium" style={{ color: INK }}>let's play</button>
+        </div>
+      </form>
+    </div>
+  )
+}
+
 type Question = {
     id: number;
     text: string;
@@ -90,20 +181,62 @@ const [questions, setQuestions] = useState<Question[]>([])
 const [loading, setLoading] = useState(false)
 const [rateLimited, setRateLimited] = useState(false)
 const [error, setError] = useState(false)
-const [intimacy, setIntimacy] = useState<[number, number]>([-25, 60])
+const [level, setLevel] = useState<number | null>(null)
+const [deck, setDeck] = useState<string | null>(null)  // a special deck instead of a level
+// "Your" / "Their" for the default names, "Sam's" for real ones
+const possessive = (name: string) => {
+  const n = name.trim()
+  if (!n || n.toLowerCase() === 'you') return 'Your'
+  if (n.toLowerCase() === 'them') return 'Their'
+  return `${n}'s`
+}
+// whose turn: two players, one card each; flips on every card gone through (and back on going back one)
+const [players, setPlayers] = useState(DEFAULT_PLAYERS)
+const [turn, setTurn] = useState(0)
+// who's playing pop-up: asked once the box first opens each session (and on clicking the big name)
+const [askPlayers, setAskPlayers] = useState(false)
+const asked = useRef(false)
+const playerCount = useRef(players.length)
+playerCount.current = players.length
+const lastSeen = useRef(0)
+// turns go round everyone: on to the next player per card, back one on going back (0 = a new deck, no change)
+function onProgress(seen: number) {
+  const step = seen - lastSeen.current
+  if (seen !== 0 && Math.abs(step) === 1) setTurn(t => (t + step + playerCount.current) % playerCount.current)
+  lastSeen.current = seen
+}
 const [isWide, setIsWide] = useState(() => window.innerWidth >= 1024)
-const [selectedCats, setSelectedCats] = useState<Set<string>>(new Set())
 // controls only show while the box is open: they fade in with the title at the end of the intro, out when it closes
 const [opened, setOpened] = useState(false)
 // the tagline types out beside the box from the moment it starts opening
 const [opening, setOpening] = useState(false)
 // puts the cards back in the box (set by CardBox)
 const closeBox = useRef<(() => void) | null>(null)
+// swaps the deck when the level changes: cards go back in, the box slides down, the new level's box slides up and opens
+const swapBox = useRef<((load: (reopen: () => void) => void, open?: boolean, slow?: boolean) => void) | null>(null)
+// mid-swap: no goodbye or tagline, and the controls stay put
+const [swapping, setSwapping] = useState(false)
+// once a level or special deck is picked, decks come in a dark grey box with its name on the cover
+const [boxTitle, setBoxTitle] = useState<string | null>(null)
+const swappingRef = useRef(false)
 // goodbye message when the cards are put back: slides in, then fades before the box turns and slides back to the middle
-const [bye, setBye] = useState<'off' | 'on' | 'leaving'>('off')
+// 'summary' is the end-of-session count, shown before the goodbye; 'between' is the count fading out before the
+// goodbye comes in, so the two never overlap
+const [bye, setBye] = useState<'off' | 'summary' | 'between' | 'on' | 'leaving'>('off')
+const [summary, setSummary] = useState(0)
+// questions seen this session
+const seen = useRef(new Set<string>())
+const ending = useRef(false)
 const byeTimers = useRef<number[]>([])
 const wasOpening = useRef(false)
 function onOpening(o: boolean) {
+  // a new deck mounting repeats the current state; ignore it, or it would cancel the goodbye's timers
+  if (o === wasOpening.current) return
+  if (swappingRef.current || ending.current) {
+    wasOpening.current = o
+    setOpening(o)
+    return
+  }
   byeTimers.current.forEach(clearTimeout)
   if (wasOpening.current && !o) {
     setBye('on')
@@ -112,31 +245,132 @@ function onOpening(o: boolean) {
   wasOpening.current = o
   setOpening(o)
 }
-const fadeIn = { opacity: opened ? 1 : 0, transition: 'opacity 500ms ease', pointerEvents: opened ? undefined : 'none' } as const
+const showControls = opened || swapping
+const fadeIn = { opacity: showControls ? 1 : 0, transition: 'opacity 500ms ease', pointerEvents: showControls ? undefined : 'none' } as const
 const texts = useMemo(() => questions.map(q => q.text), [questions])
 
-function toggleCat(cat: string) {
-  const next = new Set(selectedCats)
-  next.has(cat) ? next.delete(cat) : next.add(cat)
-  setSelectedCats(next)
-  loadQuestions(intimacy[0], intimacy[1], next)
+// switch to a level or special deck: cards go back, the box slides down, the new one slides up and opens.
+// the next deck is fetched while the old one slides away
+function swapTo(lvl: number | null, dk: string | null, title: string | null) {
+  setLevel(lvl)
+  setDeck(dk)
+  setBoxTitle(title)
+  if (!swapBox.current) return void loadQuestions(lvl, dk)
+  swappingRef.current = true
+  setSwapping(true)
+  const next = fetchDeck(lvl, dk)
+  swapBox.current(async reopen => {
+    const q = await next
+    if (q) setQuestions(q)
+    else reopen()
+  })
 }
 
-async function loadQuestions(min = intimacy[0], max = intimacy[1], cats = selectedCats) {
+// clicking the selected one again deselects it (back to every question, in the SoCurious box)
+// slow burn switch, off for now (2026-12-22): to bring back, uncomment this and the switch under the intimacy menu
+// function toggleSlowBurn() {
+//   if (deck === 'slow') swapTo(null, null, null)
+//   else swapTo(null, 'slow', 'Slow Burn')
+// }
+
+function pickLevel(i: number) {
+  const next = i === level ? null : i
+  swapTo(next, null, next === null ? null : LEVELS[i].text)
+}
+
+// function pickDeck(i: number) {
+//   const d = DECKS[i]
+//   if (d.soon) return
+//   const next = d.id === deck ? null : d.id
+//   swapTo(null, next, next === null ? null : d.text)
+// }
+
+function onShow(q: string) {
+  seen.current.add(q)
+}
+
+// "end session": the cards go back and the box slides down; in the empty space, how many questions you went through,
+// then the goodbye, then the original SoCurious box comes back up closed. the count starts over
+// both messages play while the cards go back in (~5.2s, SLOW_SPEED in CardBox): the count, a fade, then the goodbye,
+// and the text is gone before the box sinks away
+const SUMMARY_MS = 2200, GAP_MS = 750, BYE_MS = 2150, FADE_MS = 700
+function endSession() {
+  setSummary(seen.current.size)
+  seen.current = new Set()
+  asked.current = false  // the next session asks who's playing again
+  setTurn(0)
+  ending.current = true
+  byeTimers.current.forEach(clearTimeout)
+  setBye('summary')
+  byeTimers.current = [
+    window.setTimeout(() => setBye('between'), SUMMARY_MS),
+    window.setTimeout(() => setBye('on'), SUMMARY_MS + GAP_MS),
+    window.setTimeout(() => setBye('leaving'), SUMMARY_MS + GAP_MS + BYE_MS - FADE_MS),
+    window.setTimeout(() => setBye('off'), SUMMARY_MS + GAP_MS + BYE_MS),
+  ]
+  setLevel(null)
+  setDeck(null)
+  setBoxTitle(null)
+  const next = fetchDeck(null, null)
+  const finish = () => { ending.current = false }
+  if (!swapBox.current) return void next.then(q => { if (q) setQuestions(q); finish() })
+  swapBox.current(async reopen => {
+    const q = await next
+    if (q) setQuestions(q)
+    else reopen()
+    finish()
+  }, false, true)
+}
+
+// the swap is over once the new deck is open
+function onOpened(o: boolean) {
+  setOpened(o)
+  if (o && swappingRef.current) {
+    swappingRef.current = false
+    setSwapping(false)
+  }
+}
+
+async function loadQuestions(lvl: number | null = level, dk: string | null = deck) {
+  const q = await fetchDeck(lvl, dk)
+  if (q) setQuestions(q)
+}
+
+// slow burn: some questions from each level, each level's easiest first, surface to abyss
+async function fetchSlowBurn(): Promise<Question[] | null> {
+  const parts = await Promise.all(LEVELS.map((_, i) => fetchDeck(i, null)))
+  if (parts.some(p => !p)) return null
+  const seenIds = new Set<number>()
+  return parts.flatMap((p, i) => p!
+    .filter(q => !seenIds.has(q.id) && seenIds.add(q.id))
+    .slice(0, SLOW_BURN[i])
+    .sort((a, b) => a.intimacy_score - b.intimacy_score))
+}
+
+// a deck for this level or special deck, or null (rate limited / server error, flags set for the page)
+async function fetchDeck(lvl: number | null, dk: string | null): Promise<Question[] | null> {
+  if (dk === 'slow') return fetchSlowBurn()
+  const { min, max } = levelOf(lvl)
   setLoading(true)
   setRateLimited(false)
   setError(false)
-  const p = new URLSearchParams({ limit: '16', min_intimacy: (min / 100).toFixed(2), max_intimacy: (max / 100).toFixed(2) })
-  cats.forEach(cat => p.append('topic', cat))
+  const p = new URLSearchParams(dk
+    ? { limit: '16', deck: dk }
+    : { limit: '16', min_intimacy: (min / 100).toFixed(2), max_intimacy: (max / 100).toFixed(2) })
   try {
     const res = await fetch(`${import.meta.env.VITE_API_URL}/questions/random/batch?${p}`)
     if (res.status === 429) setRateLimited(true)
     else if (!res.ok) throw new Error()
-    else setQuestions(await res.json())
+    else {
+      const q = await res.json()
+      setLoading(false)
+      return q
+    }
   } catch {
     setError(true)
   }
   setLoading(false)
+  return null
 }
 
 useEffect(() => {
@@ -153,9 +387,23 @@ useEffect(() => {
   loadQuestions()
 }, [])
 
+// ask who's playing the first time the box opens in a session
+useEffect(() => {
+  if (opened && !asked.current) {
+    asked.current = true
+    setAskPlayers(true)
+  }
+}, [opened])
+
+// darken the page with the level, eased so it feels like sinking
+useEffect(() => {
+  document.body.style.transition = 'background-color 900ms ease'
+  document.body.style.backgroundColor = levelOf(level).bg
+}, [level])
+
 const box = (side?: ReactNode, beside?: ReactNode) => (
     <div className="relative w-full h-full">
-        {texts.length > 0 && <CardBox questions={texts} side={side} beside={beside} onOpenChange={setOpened} onOpeningChange={onOpening} onDeckEnd={() => loadQuestions()} closeRef={closeBox} />}
+        {texts.length > 0 && <CardBox questions={texts} side={side} beside={beside} onOpenChange={onOpened} onOpeningChange={onOpening} onDeckEnd={() => loadQuestions()} onShow={onShow} onProgress={onProgress} closeRef={closeBox} swapRef={swapBox} showTitle={showControls} cover={boxTitle === null ? undefined : { title: boxTitle, sub: 'SoCurious', grey: true, sizeWith: COVER_TITLES }} />}
         {texts.length === 0 && (
             <p className="absolute inset-0 flex items-center justify-center text-sm text-zinc-500 text-center px-6">
                 {loading ? 'loading...' : error ? 'the server is waking up, give it a few seconds and refresh' : ''}
@@ -164,65 +412,115 @@ const box = (side?: ReactNode, beside?: ReactNode) => (
     </div>
 )
 
-// sidebar text in the site's own style (Cantarell, small gray lowercase), as in the old layout
-const label = "text-xs text-zinc-400 mb-2"
 
 // shown right beside the cards while the box opens (slides in from ~1.3s, as the box finishes turning upright), then it fades away as the box
 // finishes opening and the topics and controls fade in where it was
-const showTagline = opening && !opened
+const showTagline = opening && !opened && !swapping
 const fadeOut = { opacity: showTagline ? 1 : 0, transition: 'opacity 500ms ease', pointerEvents: 'none' } as const
-const byeFade = { opacity: bye === 'on' ? 1 : 0, transition: 'opacity 500ms ease', pointerEvents: 'none' } as const
+const byeFade = { opacity: bye === 'on' ? 1 : 0, transition: `opacity ${FADE_MS}ms ease`, pointerEvents: 'none' } as const
+const summaryFade = { opacity: bye === 'summary' ? 1 : 0, transition: `opacity ${FADE_MS}ms ease`, pointerEvents: 'none' } as const
 const beside = (className = '') => (
     <div className="relative h-full">
         <div className="absolute inset-0" style={fadeOut}>{opening && <FitTagline className={className} />}</div>
-        <div className="absolute inset-0" style={byeFade}>{bye !== 'off' && <FitTagline text={GOODBYE} delay={0} duration={900} className={className} />}</div>
+        <div className="absolute inset-0" style={summaryFade}>
+            {/* same size as the tagline and goodbye (FitTagline sizes every message from the tagline) */}
+            {(bye === 'summary' || bye === 'between') && (
+                <FitTagline
+                    text={summary === 0 ? 'No questions this time.' : <>You went through <span style={{ color: MAROON }}>{summary}</span> question{summary === 1 ? '' : 's'}.</>}
+                    delay={0} duration={1100} className={className}
+                />
+            )}
+        </div>
+        <div className="absolute inset-0" style={byeFade}>{(bye === 'on' || bye === 'leaving') && <FitTagline text={GOODBYE} delay={0} duration={1100} className={className} />}</div>
     </div>
 )
 
+// a "——— Title ———" section header
+const heading = (title: string) => (
+    <h2 className="flex items-center gap-3 text-base text-zinc-700 mb-2">
+        <span className="h-0.5 flex-1 bg-zinc-700" aria-hidden="true" />
+        {title}
+        <span className="h-0.5 flex-1 bg-zinc-700" aria-hidden="true" />
+    </h2>
+)
+
+// a header and a flowing menu, for the intimacy levels and the special decks
+// (mounted once the box is open, so its intro plays where u can see it)
+const menu = (title: string, items: { text: string, marquee: string }[], active: number | undefined, onPick: (i: number) => void) => (
+    <section>
+        {heading(title)}
+        <div style={{ height: 276 }}>
+            {showControls && (
+                <FlowingMenu
+                    items={items.map(x => ({ text: x.text, marquee: x.marquee }))}
+                    activeIndex={active}
+                    onItemClick={(_: unknown, i: number) => onPick(i)}
+                    ariaLabel={title}
+                    wrapBand
+                    speed={40}
+                    textColor="#3f3f46"
+                    bgColor="transparent"
+                    marqueeBgColor={MAROON}
+                    marqueeTextColor="#ffffff"
+                    borderColor="#e4e4e7"
+                    style={{ fontFamily: "'Fraunces', serif", '--flowing-menu-row': '92px', '--flowing-menu-label': '26px', '--flowing-menu-active-bg': MAROON, '--flowing-menu-active-text': '#ffffff' }}
+                />
+            )}
+        </div>
+    </section>
+)
+
+// how to play, switched off for now (2026-12-22). to bring back: uncomment this and its section in `controls`
+// const HOW_TO_PLAY = [
+//     'One card per person. Take turns reading yours out loud.',
+//     'Skip anything, no explanation owed.',
+//     'Sink a level deeper if you\'re ready.',
+//     'Hit end session to see how far you got.',
+// ]
+
 const controls = (
-    <div className="flex flex-col justify-between gap-5 h-full w-full max-w-xs" style={fadeIn}>
+    <div className="flex flex-col justify-between gap-4 h-full w-full max-w-xs" style={fadeIn}>
+        <div className="flex flex-col gap-6">
+        {/* how to play, off for now (see HOW_TO_PLAY)
         <section>
-            <h2 className={label}>topics</h2>
-            <div className="flex flex-wrap gap-1.5">
-                {CATEGORIES.map(cat => {
-                    const on = selectedCats.has(cat)
-                    return (
-                        <button
-                            key={cat}
-                            onClick={() => toggleCat(cat)}
-                            className="px-2 py-0.5 rounded-full text-xs border transition-colors"
-                            style={on
-                                ? { backgroundColor: MAROON, borderColor: MAROON, color: 'white' }
-                                : { borderColor: '#d4d4d8', color: '#52525b' }}
-                        >
-                            {cat}
-                        </button>
-                    )
-                })}
-            </div>
+            {heading('How to Play')}
+            <ol className="mt-2 space-y-1.5 text-sm text-zinc-600 leading-snug">
+                {HOW_TO_PLAY.map((step, i) => (
+                    <li key={i} className="flex gap-3">
+                        <span className="text-zinc-400 tabular-nums" style={{ fontFamily: "'Fraunces', serif" }}>{i + 1}</span>
+                        <span>{step}</span>
+                    </li>
+                ))}
+            </ol>
+        </section>
+        */}
+
+        {/* the deck's progress: a book goes on the shelf for every card gone through */}
+        <section>
+            {/* whose turn: the name big, "turn" small. click it to change who's playing */}
+            <p className="text-zinc-800 leading-none" style={{ fontFamily: "'Fraunces', serif" }}>
+                <button onClick={() => setAskPlayers(true)} className="text-5xl hover:opacity-80" title="change who's playing">
+                    {possessive(players[turn] ?? '')}
+                </button>
+                <span className="text-base text-zinc-500 ml-2">turn</span>
+            </p>
         </section>
 
-        <section>
-            <h2 className={label}>intimacy</h2>
-            <Slider
-                light
-                min={-25}
-                max={60}
-                step={1}
-                value={intimacy}
-                onValueChange={(v) => setIntimacy(v as [number, number])}
-                onValueCommitted={(v) => loadQuestions((v as number[])[0], (v as number[])[1])}
-            />
-            <div className="flex justify-between text-xs text-zinc-500 mt-1.5"><span>low</span><span>high</span></div>
-        </section>
+        <div>
+        {menu('Intimacy Level', LEVELS, level ?? undefined, pickLevel)}
+        {/* slow burn switch, off for now (see toggleSlowBurn) */}
+        </div>
+        </div>
+
+        <div className="flex flex-col gap-3">
+        {/* special decks, off for now (see DECKS) */}
+        {/* {menu('Special Decks', DECKS, deckIndex < 0 ? undefined : deckIndex, pickDeck)} */}
 
         <div className="flex items-center gap-5 text-sm">
-            <button onClick={() => loadQuestions()} className="underline underline-offset-4 hover:opacity-70" style={{ color: MAROON }}>
-                shuffle a new deck
+            <button onClick={endSession} className="text-zinc-500 underline underline-offset-4 hover:text-zinc-700">
+                end session
             </button>
-            <button onClick={() => closeBox.current?.()} className="text-zinc-500 underline underline-offset-4 hover:text-zinc-700">
-                put them back
-            </button>
+        </div>
         </div>
 
     </div>
@@ -242,6 +540,8 @@ return (
                 </div>
             </div>
         )}
+
+        {askPlayers && <PlayersPopup initial={players} onDone={names => { setPlayers(names); setTurn(t => (t < names.length ? t : 0)); setAskPlayers(false) }} />}
 
         <footer className="fixed bottom-0 left-0 w-full text-center text-xs text-zinc-500 pb-3 pointer-events-none z-10">
             questions sourced from{" "}

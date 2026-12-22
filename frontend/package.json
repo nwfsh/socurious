@@ -16,6 +16,8 @@
     "@fontsource-variable/roboto-mono": "^5.3.0",
     "@fontsource/cantarell": "^5.3.0",
     "@fontsource/ubuntu": "^5.3.0",
+    "@hugeicons/core-free-icons": "^4.5.1",
+    "@hugeicons/react": "^1.1.11",
     "@tailwindcss/vite": "^4.3.3",
     "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
