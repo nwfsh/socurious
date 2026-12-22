@@ -619,15 +619,17 @@ return (
                 )}
             </div>
         ) : (
-            // phones: everything centred in one column. whose turn at the top (the tagline, goodbye and session count show
-            // there too), the box and cards in the middle with the wordmark under them, then the levels and end session
+            // phones: everything centred in one column. the tagline, goodbye and session count at the top, the box and
+            // cards in the middle with the wordmark under them, then the levels and end session (no whose turn on phones)
             <div className="flex flex-col items-center pb-10">
-                <div className="relative w-full h-36 px-6 pt-12">
+                <div className="relative w-full h-24 px-6 pt-6">
+                    {/* whose turn, off on phones for now (too much clutter on a small screen). to bring back, uncomment
                     <div className="absolute inset-x-0 top-6 flex justify-center" style={fadeIn}>{turnHeader}</div>
+                    */}
                     {/* tagline, goodbye and session count: left aligned, sitting a bit lower, nearer the box */}
                     {beside('text-left')}
                 </div>
-                <div className="w-full" style={{ height: '72svh' }}>{box()}</div>
+                <div className="w-full -mt-2" style={{ height: '64svh' }}>{box()}</div>
                 <div className="w-full flex justify-center px-6 pt-2">{controls(false)}</div>
                 {footer}
             </div>
