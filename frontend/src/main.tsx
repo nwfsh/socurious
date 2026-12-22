@@ -1,14 +1,38 @@
-import { StrictMode } from 'react'
+import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Analytics } from '@vercel/analytics/react'
 import './index.css'
 import App from './App.tsx'
+import OldApp from './OldApp.tsx'
 
 // entry point, mounts React into #root in index.html
 
+// a secret: the barely visible dot in the bottom-right corner swaps to the old ui from before the box redesign and
+// back. a full page reload in between, so the two never share leftover state (the background, timers)
+function Root() {
+  const [old] = useState(() => new URLSearchParams(location.search).has('old'))
+  const swap = () => {
+    const url = new URL(location.href)
+    if (old) url.searchParams.delete('old')
+    else url.searchParams.set('old', '')
+    location.href = url.toString()
+  }
+  return (
+    <>
+      {old ? <OldApp /> : <App />}
+      <button
+        onClick={swap}
+        aria-label={old ? 'back to the new ui' : 'see the old ui'}
+        title=""
+        className="fixed bottom-2 right-2 z-[200] w-2.5 h-2.5 rounded-full bg-zinc-400 opacity-20 hover:opacity-70 transition-opacity"
+      />
+    </>
+  )
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Root />
     <Analytics />
   </StrictMode>,
 )
