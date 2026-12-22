@@ -31,6 +31,10 @@ PROMPT_VERSION = "v2"
 GENDER_WORDS = re.compile(
     r"\b(woman|women|man|men|girl|girls|guy|guys|girlfriend|boyfriend|gf|bf|wife|wives|husband|husbands|she|her|herself|"
     r"he|him|his|himself|female|male|ladies|lady|gay|straight|lesbian|bi|feminine|masculine)\b", re.IGNORECASE)
+# body / experience words that assume a gender without saying one ("your period cramps", "when you were pregnant")
+BODY_WORDS = re.compile(
+    r"\b(period|periods|menstrua\w*|pms|pms-ing|pregnan\w*|perimenopaus\w*|menopaus\w*|ovulat\w*|cramps|beard|bra|bras|"
+    r"boobs?|breasts?|erections?|penis|dick|vagina|balls|testosterone|trt|bridesmaids?|groomsmen|bachelorette)\b", re.IGNORECASE)
 SEXUAL_WORDS = re.compile(r"\b(sex|sexual|bj|blowjob|oral|kink|kinky|hard|erection|dick|penis|vagina|wet|orgasm|horny|hook ?up|nude|naked|fwb)\b",
                           re.IGNORECASE)
 
@@ -69,11 +73,11 @@ Question: """
 
 
 def candidates():
-    """served questions with a gender or orientation word"""
+    """served questions with a gender or orientation word, or a body / experience word that implies one"""
     with psycopg.connect(os.getenv("DATABASE_URL")) as conn:
         rows = conn.execute("SELECT id, text FROM questions WHERE p_general >= %s AND p_personal >= %s",
                             (SERVE_THRESHOLD, PERSONAL_THRESHOLD)).fetchall()
-    return [{"id": qid, "text": text} for qid, text in rows if GENDER_WORDS.search(text)]
+    return [{"id": qid, "text": text} for qid, text in rows if GENDER_WORDS.search(text) or BODY_WORDS.search(text)]
 
 
 def pick(cands, n):
