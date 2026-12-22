@@ -491,6 +491,10 @@ const menu = (title: string, items: { text: string, marquee: string }[], active:
 //     'Hit end session to see how far you got.',
 // ]
 
+// phones: how far the top part (tagline + box) sits down while the box is shut, and how far up once it's open
+const PHONE_SHUT_DROP = 'calc(18svh - 40px)', PHONE_OPEN_LIFT = '0px'
+const phoneShut = !(opening || opened || swapping)
+
 // whose turn (on phones it sits above the box instead of in the controls)
 const turnHeader = (
     <section>
@@ -622,6 +626,9 @@ return (
             // phones: everything centred in one column. the tagline, goodbye and session count at the top, the box and
             // cards in the middle with the wordmark under them, then the levels and end session (no whose turn on phones)
             <div className="flex flex-col items-center pb-10">
+                {/* closed: the box sits in the middle of the screen with the words just above it. opening, it all glides up
+                    so the open cards sit high and the settings come up under them (and back down when the box closes) */}
+                <div className="w-full" style={{ marginTop: phoneShut ? PHONE_SHUT_DROP : PHONE_OPEN_LIFT, transition: 'margin-top 1.1s cubic-bezier(0.22, 1, 0.36, 1)' }}>
                 <div className="relative w-full h-24 px-6 pt-6">
                     {/* whose turn, off on phones for now (too much clutter on a small screen). to bring back, uncomment
                     <div className="absolute inset-x-0 top-6 flex justify-center" style={fadeIn}>{turnHeader}</div>
@@ -630,6 +637,7 @@ return (
                     {beside('text-left')}
                 </div>
                 <div className="w-full -mt-2" style={{ height: '64svh' }}>{box()}</div>
+                </div>
                 <div className="w-full flex justify-center px-6 pt-2">{controls(false)}</div>
                 {footer}
             </div>
