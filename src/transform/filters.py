@@ -130,14 +130,13 @@ def directed_reject(question: str) -> tuple[bool, str | None]:
     return True, f"directed_{'unsure' if label == 'general' else label}"
 
 
+## only the format rules reject now. directed questions are kept (with their label and p_general stored at insert):
+## the main feed hides them, and the girls / guys night special decks are made of them
 def should_reject(title: str) -> tuple[bool, str | None, str | None]:
     rejected, reason, question = format_reject(title)
     if rejected:
         return True, reason, None
-    rejected, reason = directed_reject(question)
-    if rejected:
-        return True, reason, None
-    return False, None, question 
+    return False, None, question
 
 
     

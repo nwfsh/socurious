@@ -19,6 +19,14 @@ SERVE_THRESHOLD = 0.8
 # NULL p_personal isn't served either. kept in sync with PERSONAL_THRESHOLD in src/transform/filters.py
 PERSONAL_THRESHOLD = 0.7
 
+# special decks: questions aimed at one group, which the main feed hides (p_general < 0.8, the directed classifier).
+# who it's aimed at comes from how it addresses the reader: "Ladies, ...", "Women who ...", "As a woman ...", or a
+# ", ladies?" at the end. same for men. questions that mention both but address neither aren't in either deck
+DECKS = {
+    "girls": r"^\s*(ladies|women|girls|gals|females)\M|^\s*(as an?|for) (woman|women|girl|girls|lady|ladies|female|mom|mother|wife)\M|,\s*(ladies|women|girls|gals)\s*[?!.]*\s*$",
+    "guys": r"^\s*(men|guys|gentlemen|fellas|dudes|boys|males|bros)\M|^\s*(as an?|for) (man|men|guy|guys|dude|dudes|male|dad|father|husband)\M|,\s*(men|guys|fellas|gentlemen|dudes|bros)\s*[?!.]*\s*$",
+}
+
 def fetch_random_question(
         topic: list[str] | None = None,
         min_intimacy: float | None = None,
@@ -62,11 +70,17 @@ def fetch_random_questions(
         topic: list[str] | None = None,
         min_intimacy: float | None = None,
         max_intimacy: float | None = None,
-        limit: int = 12):
+        limit: int = 12,
+        deck: str | None = None):
     with pool.connection() as conn:
 
         conditions = ["q.p_general >= %s", "q.p_personal >= %s"]
         params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD]
+        if deck:
+            # a special deck replaces the main feed's filters (and ignores intimacy)
+            conditions = ["q.p_general < %s", "q.text ~* %s"]
+            params = [SERVE_THRESHOLD, DECKS[deck]]
+            min_intimacy = max_intimacy = None
 
         if topic:
             placeholders = ','.join(['%s'] * len(topic))

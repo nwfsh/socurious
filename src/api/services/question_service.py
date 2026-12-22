@@ -7,6 +7,6 @@ def get_random_question(topic: list[str] | None = None, min_intimacy: float | No
         raise HTTPException(status_code=404, detail="No question found matching the given filters")
     return result
 
-def get_random_questions(topic: list[str] | None = None, min_intimacy: float | None = None, max_intimacy: float | None = None, limit: int = 12):
-    return fetch_random_questions(topic=topic, min_intimacy=min_intimacy, max_intimacy=max_intimacy, limit=limit)
+def get_random_questions(topic: list[str] | None = None, min_intimacy: float | None = None, max_intimacy: float | None = None, limit: int = 12, deck: str | None = None):
+    return fetch_random_questions(topic=topic, min_intimacy=min_intimacy, max_intimacy=max_intimacy, limit=limit, deck=deck)
 ## adde
