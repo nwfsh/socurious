@@ -116,8 +116,6 @@ rect(tray.skin,W+8,H+8,4,{...fine,stroke:BOX.lines,fill:BOX.inside});
 el('path',{d:`M${-W/2-3.5} ${-H/2-3.5}h${W+7}v12h-${W+7}z`,fill:BOX.wall},tray.skin);
 const lid=slab(W+24,H+24,10,24,1,BOX.cover,BOX.edge);
 rect(lid.skin,W+16,H+16,6,{...fine,stroke:BOX.lines,fill:'none'});
-// cover decoration: two fine lines along each long edge (top and bottom while the closed box lies on its side)
-for(const x of [W/2-4,W/2-10])for(const sx of [-1,1])el('path',{d:`M${sx*x} ${-H/2+2}V${H/2-2}`,...fine,stroke:BOX.lines,fill:'none'},lid.skin);
 const ASIDE=(W+24)/2+(W+16)/2+14; // cover clear of the tray (reference: 250)
 const word=el('text',{class:'w',transform:'rotate(90)','font-size':90},lid.top);word.textContent=TITLE;word.style.fill=BOX.title;
 const print=el('g',{},stage),stamp=el('text',{class:'w',transform:'rotate(90)'},print);stamp.textContent=TITLE;stamp.style.fill=INK;
