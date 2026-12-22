@@ -1,56 +1,77 @@
-# ADR 014: A separate classifier for niche-topic questions
+# ADR 014: Personal vs discussion, then niche
 
 **Status:** Proposed
-**Date:** 2026-12-08
+**Date:** 2026-12-08, revised 2026-12-22
 
 ## Context
 
-Some questions pass every filter but still fall flat at the table, because the other person doesn't know what they're about:
+The directed classifier (ADR 012/013) is live, and the feed is cleaner, but a lot of what's served still doesn't help two people get to know each other. Two separate problems show up:
 
-- *"Is there a subreddit like r/SpeculativeEvolution, but for speculative civilizations?"*
-- *"Is there a reason why Martian Manhunter who's an Alien is often portrayed as a Black man?"*
-- *"What's some of your favorite flash games on pc from sites like Y8, Miniclip etc?"*
+1. **Not about the person.** *"Is AI art real art?"*, *"Why are men rough in general?"* Anyone can have a take, but the answer says little about the person giving it. These are fine for a debate, not for getting closer.
+2. **Too niche.** *"Is there a subreddit like r/SpeculativeEvolution, but for speculative civilizations?"*, *"Why is Martian Manhunter often portrayed as a Black man?"* Only people who know the reference can answer.
 
-These aren't directed. They don't address a group or assume a trait, so ADR 012's classifier correctly labels them `general`. The problem is different: **the topic is too niche.** A good opener works for whoever you're with, and these only work for people who already know the reference.
+The first draft of this ADR covered only niche. The first problem is the bigger one for socurious, whose point is getting closer to someone.
 
-This needs its own label rather than a fourth directed label. The two questions are independent: a question can be general but niche (*Martian Manhunter*), or directed but not niche (*"Ladies, …"*). Word rarity (ADR 013's Zipf feature) also pulls in opposite directions for the two tasks: a rare word hints at a trait for the directed task, and at a niche topic here. Keeping them separate keeps both labels clean.
+The two are **independent**, so they can't be one label:
+
+| | not niche | niche |
+|---|---|---|
+| **personal** | *"What's a fear you've never told anyone?"* | *"What flash games did you play on Y8 as a kid?"* |
+| **discussion** | *"Is AI art real art?"* | *"Why is Martian Manhunter portrayed as Black?"* |
+
+This is the same reason niche was kept out of the directed labels.
 
 ## Decision
 
-Build a second classifier, `niche` vs `not_niche`, run after the directed classifier.
+Two binary labels, labelled in the same pass, each with its own model. **Personal first.**
 
-### The label test
+### Label 1: `personal` vs `discussion`
 
-A question is **`niche`** if either is true for a typical person:
+A question is **`personal`** if the answer is about the person answering: their life, memories, feelings, preferences, habits, values or hypotheticals about themselves. *"What's the best advice you've ever got?"*, *"Would you rather live by the sea or in the mountains?"*
 
-1. **They'd need to look something up to answer it.** *"How much does 1.5 grams of shrooms cost?"*, *"Which subreddit has the lowest average IQ?"*
-2. **They wouldn't know what it's referring to.** *"…Martian Manhunter…"*, *"…r/SpeculativeEvolution…"*
+It is **`discussion`** if the answer is a view on a topic outside the person: society, the world, other people, facts. *"Is it selfish to do good things to make yourself feel better?"*, *"Should celebrities be cancelled for old tweets?"*
 
-Otherwise it's **`not_niche`**, including questions that *mention* something specific that most people know (GTA, Spider-Man, ChatGPT), and opinion questions anyone can have a take on.
+The test: **does the answer tell you something about them, or about what they think of something else?** Opinions count as personal only when the question asks about the person's own experience of it (*"Have you ever done something good just to feel better?"*).
 
-"A typical person" rather than "a typical partner", because socurious is for friends and family too. Edge cases go in a new guideline, `docs/guidelines/niche-labelling.md`, written the same way as the directed one: a test, worked cases, and a change log.
+The default feed serves `personal`. `discussion` becomes an opt-in deck.
+
+### Label 2: `niche` vs `not_niche`
+
+Unchanged from the first draft. A question is **`niche`** if a typical person would need to look something up to answer it, or wouldn't know what it refers to. Widely known things (GTA, Spider-Man, ChatGPT) are `not_niche`.
+
+Most niche questions are discussion questions, so serving only `personal` already removes most of them. The niche model is only needed to keep the discussion deck clean and to catch the odd niche personal question. **It's built only if the audit shows it's needed.**
+
+Edge cases for both go in `docs/guidelines/personal-labelling.md`, written like the directed one: a test, worked cases, a change log.
+
+### Step 0: check the class balance
+
+Before labelling a training set, label **100 random served questions** (P(general) ≥ 0.8, ADR 012 test questions excluded) for both labels. This answers:
+
+- **How common is `personal`?** If it's around 20% or more, random sampling gives enough positives. If it's nearer 5%, the train set needs enriching.
+- **How common is `niche` within each?** This decides whether the niche model is worth building.
+
+These 100 are a pilot, not test data. They can join train later, never test.
 
 ### Data
 
-- **Reuse what's already sampled.** The 784 questions labelled for ADR 012 get a second, niche label. The **random** ones (158 train, 150 test) give an unbiased view. Test questions stay test, and train stay train.
-- **Enrich for niche**, the same way group words were used for directed: sample extra train questions whose rarest content word has a low Zipf score (ADR 013's feature), mixed with random picks so the model doesn't just learn "rare word = niche".
-- **Self-agreement check:** relabel 50 test questions blindly a week or more later and report Cohen's kappa, as in ADR 012. "Look it up" and "know the reference" are both judgment calls, so the kappa will say how stable the label is.
+- **Reuse what's labelled.** The 835 questions labelled for ADR 012 get the new labels. Test stays test, train stays train.
+- **Enrich for personal** if step 0 says so: extra train questions with second-person cues (*you, your, have you ever, would you*), mixed with random picks so the model doesn't just learn "you = personal". (Almost every question says "you", so this cue is weak on its own; the pilot will show how weak.)
+- **Self-agreement:** relabel 50 test questions blindly a week or more later and report Cohen's kappa, as in ADR 012.
 
-### Models
+### Model and metric
 
-Same bake-off shape as ADR 012, reusing ADR 013's features: n-grams + Zipf rarity bucket, sentence embeddings, and both. Judged on repeated 5-fold CV on train; the winner is scored once on the locked test set, random and enriched parts reported separately.
+Start with what shipped in ADR 013: **words-only L1 logistic regression**, judged on repeated 5-fold CV on train, scored once on test. Only try embeddings if words alone fall short; ADR 013 found they tied.
 
-### Metric
-
-Same priority as ADR 012: a clean feed over keeping every question. **Not-niche precision is the headline** (of the questions shown, how many a typical person can engage with), with a confidence threshold picked on train CV. Losing some fine questions is accepted.
+**Personal precision is the headline** (of the questions served, how many are really personal), same clean-feed priority as ADR 012. Serve only above a confidence threshold picked on train CV. Losing some personal questions is accepted.
 
 ## Alternatives considered
 
-- **A fourth directed label.** Mixes two independent questions into one label and makes both harder to learn.
-- **A Zipf threshold rule, no model.** Simple, but rare words aren't the same as niche topics: *"What is the worst part of a vasectomy?"* has a rare word but everyone knows what a vasectomy is. Rarity is one feature, not the label.
-- **Rewriting niche questions to add context** (*"Martian Manhunter, a DC superhero, …"*). Interesting, and it fits the rewriter. Parked until the rewriter exists.
+- **One three-way label (personal / discussion / niche).** Rejected: niche cuts across both, as the table shows.
+- **Niche first.** Rejected: niche questions are mostly discussion, so personal-first removes most of them anyway.
+- **A rule on "you".** Almost every Reddit question says "you", including discussion ones (*"Do you think AI art is real art?"*). A cue, not the label.
+- **Rewriting niche questions to add context.** Parked until the rewriter exists.
 
 ## Open questions
 
-- Should niche questions be dropped, or kept for an opt-in "deep cuts" deck, like unsalvageable questions are kept for group decks?
-- Where's the line for widely known pop culture? The guideline should settle this with worked cases before training.
+- Where's the line for opinion questions phrased about the person (*"What's your take on AI art?"*)? The guideline should settle it with worked cases before training.
+- Should the discussion deck be in the first release, or the default feed just get smaller for now?
