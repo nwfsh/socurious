@@ -137,7 +137,7 @@ const rect=(p,w,h,r,a)=>el('rect',{x:-w/2,y:-h/2,width:w,height:h,rx:r,...a},p);
 svg.replaceChildren();
 const stage=el('g',{},svg);
 // "click to start", in small grey text just above the closed box; only while it's shut and still (see pose)
-const hint=el('text',{x:0,y:-133,'font-size':10,'text-anchor':'middle'},stage);hint.textContent='Click to start.';
+const hint=el('text',{x:0,y:mobile?-(H+24)/2-28:-133,'font-size':mobile?12:10,'text-anchor':'middle'},stage);hint.textContent='Click to start.';
 hint.style.cssText='fill:#a1a1aa;font-family:Cantarell,sans-serif;letter-spacing:.04em;transition:opacity .4s ease;pointer-events:none';
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const specks=(p,w,h,n,fill)=>{let d='';for(let i=0;i<n;i++){const r=.25+rnd()*.5;d+=`M${((rnd()-.5)*w).toFixed(1)} ${((rnd()-.5)*h).toFixed(1)}h${r.toFixed(2)}v${(r*.8).toFixed(2)}h-${r.toFixed(2)}z`}el('path',{d,fill},p)};
@@ -209,10 +209,13 @@ const fall=late=>{const [a,b]=T.leave,k=clamp((t-a-late)/(b-a-.12),0,1);return e
 function pose(){hint.style.opacity=t===0&&dir===0?'1':'0';
  const slide=seg(t,T.slide),turn=seg(t,T.turn),lift=seg(t,T.lift),aside=seg(t,T.aside),out=seg(t,T.out),set=seg(t,T.settle);
  // closed box: middle of the page, slides left onto the deck's spot, then turns there
- const a=mix(-90,0,turn),up=lift*(1-set),dx=mix(0,deckX,slide);
+ // phones: the box starts upright (lying down it'd be wider than the screen at this size), so it doesn't turn
+ const a=mobile?0:mix(-90,0,turn),up=lift*(1-set),dx=mix(0,deckX,slide);
  // the cover comes off to the left; on phones there's no room beside the deck, so it slides on off the screen
  lid.place(dx-(mobile?vwNow/2+W:ASIDE)*aside,mix(-14,-6,set)-26*up+fall(0),a,mix(22,10,set)+44*up);
- tray.place(dx,-2+fall(.12),a,12);
+ // leaving: the tray drops off the bottom; on phones it slides off to the left after the cover instead
+ const gone=fall(.12)/exit;
+ tray.place(dx-(mobile?gone*(vwNow/2+W):0),-2+(mobile?0:fall(.12)),a,12);
  print.setAttribute('transform',mobile?`translate(0 ${(4+H*.55+46).toFixed(1)})`:`translate(${lidX} 4)`);  // phones: under the cards
  // coming out, the cards rise and fan up into a straight stack; settling (after the box has gone), they tilt and
  // drop into the messy pile
@@ -223,7 +226,8 @@ function pose(){hint.style.opacity=t===0&&dir===0?'1':'0';
   c.g.setAttribute('transform',`translate(${(dx+c.dx).toFixed(2)} ${y.toFixed(2)}) rotate(${(c.tilt*set*Math.min(1,.7+s*.3)+c.dx*.03).toFixed(2)}) scale(${k.toFixed(4)})`)}
  stack();
 }
-function size(){const w=svg.clientWidth,h=svg.clientHeight;if(!w||!h)return;unit=Math.max(SMALL*430/h,1.15*340/w);const vw=w*unit;vwNow=vw;tall=h*unit;exit=tall/2+(innerHeight-h)*unit+210;
+// phones: drawn as big as fits, the fanned cards plus the wordmark under them (about 440 tall, 250 wide)
+function size(){const w=svg.clientWidth,h=svg.clientHeight;if(!w||!h)return;unit=mobile?Math.max(440/h,250/w):Math.max(SMALL*430/h,1.15*340/w);const vw=w*unit;vwNow=vw;tall=h*unit;exit=tall/2+(innerHeight-h)*unit+210;
  svg.setAttribute('viewBox',`${-vw/2} ${-tall/2} ${vw} ${tall}`);
  // wide screens: the deck sits left of centre with the wordmark and side panel after it; far enough right that the
  // cover, off to the deck's left, stays on screen. phones keep the reference's spots
@@ -256,13 +260,16 @@ if(closeRef)closeRef.current=()=>{if(opened())toggle()};
 // play while they go back in, and are gone before the box sinks
 const SLIDE=.55,SWAP_SPEED=2.4,OPEN_SPEED=1.8,SLOW_SPEED=.46,SLOW_SLIDE=1,SHUT=T.lift[0];
 let speed=1,shift=0,slide=null,stopAt=null,vwNow=1000,sinkFor=SLIDE;
-const slideTo=(from,to,ease,done,dur=SLIDE)=>{shift=from;slide={from,to,p:0,ease,done,dur};stage.setAttribute('transform',`translate(0 ${from.toFixed(1)})`)};
+// phones swap sideways (out to the left, in from the right); wide screens down and up
+const moveStage=v=>stage.setAttribute('transform',mobile?`translate(${v.toFixed(1)} 0)`:`translate(0 ${v.toFixed(1)})`);
+const OUT=()=>mobile?-vwNow:tall,IN=()=>mobile?vwNow:tall;
+const slideTo=(from,to,ease,done,dur=SLIDE)=>{shift=from;slide={from,to,p:0,ease,done,dur};moveStage(from)};
 let whenShut=null;
-api.slideOut=(cb,slow)=>{sinkFor=slow?SLOW_SLIDE:SLIDE;if(!opened()||t<SHUT){t=Math.min(t,SHUT);return slideTo(0,tall,k=>k*k*k,cb,sinkFor)}
+api.slideOut=(cb,slow)=>{sinkFor=slow?SLOW_SLIDE:SLIDE;if(!opened()||t<SHUT){t=Math.min(t,SHUT);return slideTo(0,OUT(),k=>k*k*k,cb,sinkFor)}
  whenShut=cb;stopAt=SHUT;speed=slow?SLOW_SPEED:SWAP_SPEED;toggle()};
 api.enter=(open,done)=>{if(opened())return;const up=k=>1-Math.pow(1-k,3);
- if(open){t=Math.max(t,SHUT);slideTo(tall,0,up,()=>{done?.();speed=OPEN_SPEED;toggle()})}
- else{t=0;slideTo(tall,0,up,()=>done?.())}};  // closed: comes up lying in the middle, like the page's first box
+ if(open){t=Math.max(t,SHUT);slideTo(IN(),0,up,()=>{done?.();speed=OPEN_SPEED;toggle()})}
+ else{t=0;slideTo(IN(),0,up,()=>done?.())}};  // closed: comes up lying in the middle, like the page's first box
 // count cards gone through; once every card has been seen, ask for a new deck
 let seen=0;
 function done(c){order.push(order.shift());c.slot=N-1;c.dx=0;c.fly=0;tell();onProgress(Math.min(seen+1,N),N);if(++seen>=N){seen=0;onDeckEnd()}}
@@ -283,10 +290,10 @@ addEventListener('keydown',keys);
 
 function step(dt){
  if(dir){t=clamp(t+dir*dt*(dir<0?1.4:1)*speed,0,T.end);
-  if(dir<0&&stopAt!==null&&t<=stopAt){t=stopAt;stopAt=null;dir=0;speed=1;tell();const f=whenShut;whenShut=null;slideTo(0,tall,k=>k*k*k,f,sinkFor)}
+  if(dir<0&&stopAt!==null&&t<=stopAt){t=stopAt;stopAt=null;dir=0;speed=1;tell();const f=whenShut;whenShut=null;slideTo(0,OUT(),k=>k*k*k,f,sinkFor)}
   else if(t===0||t===T.end){dir=0;speed=1;tell()}}
  if(slide){slide.p=Math.min(1,slide.p+dt/(calm.matches?.01:slide.dur));shift=mix(slide.from,slide.to,slide.ease(slide.p));
-  stage.setAttribute('transform',`translate(0 ${shift.toFixed(1)})`);if(slide.p>=1){const f=slide.done;slide=null;f()}}
+  moveStage(shift);if(slide.p>=1){const f=slide.done;slide=null;f()}}
  const e=r=>calm.matches?1:1-Math.exp(-r*dt);
  for(const c of cards){
   if(c.fly){c.dx+=c.fly*dt*950;if(Math.abs(c.dx)>272)done(c)}

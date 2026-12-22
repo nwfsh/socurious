@@ -251,7 +251,13 @@ const texts = useMemo(() => questions.map(q => q.text), [questions])
 
 // switch to a level or special deck: cards go back, the box slides down, the new one slides up and opens.
 // the next deck is fetched while the old one slides away
+// phones: the options are below the box, so after tapping one, scroll back up to watch the box
+function toTop() {
+  if (!isWide) window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
 function swapTo(lvl: number | null, dk: string | null, title: string | null) {
+  toTop()
   setLevel(lvl)
   setDeck(dk)
   setBoxTitle(title)
@@ -295,6 +301,7 @@ function onShow(q: string) {
 // and the text is gone before the box sinks away
 const SUMMARY_MS = 2200, GAP_MS = 750, BYE_MS = 2150, FADE_MS = 700
 function endSession() {
+  toTop()
   setSummary(seen.current.size)
   seen.current = new Set()
   asked.current = false  // the next session asks who's playing again
@@ -615,11 +622,12 @@ return (
             // phones: everything centred in one column. whose turn at the top (the tagline, goodbye and session count show
             // there too), the box and cards in the middle with the wordmark under them, then the levels and end session
             <div className="flex flex-col items-center pb-10">
-                <div className="relative w-full h-28 px-6 pt-6">
+                <div className="relative w-full h-36 px-6 pt-12">
                     <div className="absolute inset-x-0 top-6 flex justify-center" style={fadeIn}>{turnHeader}</div>
-                    {beside('text-center')}
+                    {/* tagline, goodbye and session count: left aligned, sitting a bit lower, nearer the box */}
+                    {beside('text-left')}
                 </div>
-                <div className="w-full" style={{ height: '66svh' }}>{box()}</div>
+                <div className="w-full" style={{ height: '72svh' }}>{box()}</div>
                 <div className="w-full flex justify-center px-6 pt-2">{controls(false)}</div>
                 {footer}
             </div>
