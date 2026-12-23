@@ -33,7 +33,8 @@ if not pool:
 
 if labels:
     counts = Counter(r["level"] for r in labels)
-    st.sidebar.markdown("**so far**  \n" + "  \n".join(f"{name}: {counts[i]} ({counts[i] / len(labels):.0%})" for i, name in enumerate(LEVELS)))
+    st.sidebar.markdown("**so far**  \n" + "  \n".join(f"{name}: {counts[i]} ({counts[i] / len(labels):.0%})" for i, name in enumerate(LEVELS))
+                        + f"  \nbad, left out: {counts[None]}")
 st.sidebar.caption("edge cases: docs/guidelines/depth-labelling.md")
 
 done = {r["id"] for r in labels}
@@ -59,6 +60,11 @@ for col, (i, name) in zip(st.columns(3), enumerate(LEVELS)):
         append_jsonl(LABELS_PATH, {"id": q["id"], "text": q["text"], "level": i, "labeled_at": datetime.now().isoformat()})
         st.rerun()
 
+## broken or weird questions (like "how many of you..." polls): saved so they're not asked again, but left out of training
+if st.button("bad question (leave out of training)", width="stretch"):
+    append_jsonl(LABELS_PATH, {"id": q["id"], "text": q["text"], "level": None, "bad": True, "labeled_at": datetime.now().isoformat()})
+    st.rerun()
+
 st.write("")
 a, b = st.columns(2)
 if a.button("skip for now", width="stretch"):
@@ -67,7 +73,8 @@ if a.button("skip for now", width="stretch"):
 with b:
     undo_button(labels)
 if labels:
-    st.caption(f"last: {LEVELS[labels[-1]['level']]} ← {labels[-1]['text']}")
+    last = labels[-1]["level"]
+    st.caption(f"last: {'bad, left out' if last is None else LEVELS[last]} ← {labels[-1]['text']}")
 
 with st.expander("definition", expanded=True):
     st.code(DEFINITIONS, language=None, wrap_lines=True)
