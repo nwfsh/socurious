@@ -149,6 +149,45 @@ function PlayersPopup({ initial, onDone }: { initial: string[], onDone: (names: 
   )
 }
 
+// first load: a grainy maroon "button" like the who's playing pop-up, a light band sweeping through it while the deck loads.
+// the api naps when no one's around (render free tier), so after a few seconds it says so. if the load fails it turns into "try again"
+function LoadingButton({ failed, rateLimited, onRetry }: { failed: boolean, rateLimited: boolean, onRetry: () => void }) {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 5000)
+    return () => clearTimeout(timer)
+  }, [])
+  const note = rateLimited ? 'too many shuffles, give it a sec' : failed ? "couldn't reach the deck" : slow ? "the server naps when no one's around, waking it up" : ''
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <style>{`
+        @keyframes load-sweep { from { transform: translateX(-100%) } to { transform: translateX(100%) } }
+        @keyframes load-dot { 0%, 20% { opacity: 0 } 40%, 100% { opacity: 1 } }
+        @media (prefers-reduced-motion: reduce) { .load-sweep { animation: none !important; opacity: 0 } }
+      `}</style>
+      <button
+        type="button"
+        disabled={!failed}
+        onClick={onRetry}
+        aria-busy={!failed}
+        className="relative w-[230px] h-14 overflow-hidden text-white text-lg"
+        style={{ backgroundColor: INK, outline: '2px dotted rgba(255,255,255,0.85)', outlineOffset: '-7px', fontFamily: "'Fraunces', serif", cursor: failed ? 'pointer' : 'default', animation: 'tagline-in 500ms cubic-bezier(0.22, 1, 0.36, 1) both' }}
+      >
+        <style>{`@keyframes tagline-in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }`}</style>
+        <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 300 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path d={GRAIN} fill="#fafafa" opacity={0.45} />
+        </svg>
+        {!failed && <span className="load-sweep absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent" style={{ animation: 'load-sweep 1.6s ease-in-out infinite' }} aria-hidden="true" />}
+        <span className="relative">
+          {failed ? 'try again' : 'shuffling the deck'}
+          {!failed && [0, 1, 2].map(i => <span key={i} style={{ animation: `load-dot 1.2s ${i * 0.2}s infinite both` }}>.</span>)}
+        </span>
+      </button>
+      <p className="h-4 text-xs text-zinc-500" aria-live="polite">{note}</p>
+    </div>
+  )
+}
+
 type Question = {
     id: number;
     text: string;
@@ -423,9 +462,9 @@ const box = (side?: ReactNode, beside?: ReactNode) => (
     <div className="relative w-full h-full">
         {texts.length > 0 && <CardBox questions={texts} mobile={!isWide} side={side} beside={beside} onOpenChange={onOpened} onOpeningChange={onOpening} onDeckEnd={() => loadQuestions()} onShow={onShow} onProgress={onProgress} closeRef={closeBox} swapRef={swapBox} showTitle={showControls} cover={boxTitle === null ? undefined : { title: boxTitle, sub: 'SoCurious', grey: true, sizeWith: COVER_TITLES }} />}
         {texts.length === 0 && (
-            <p className="absolute inset-0 flex items-center justify-center text-sm text-zinc-500 text-center px-6">
-                {loading ? 'loading...' : error ? 'the server is waking up, give it a few seconds and refresh' : ''}
-            </p>
+            <div className="absolute inset-0 flex items-center justify-center px-6">
+                <LoadingButton failed={!loading && (error || rateLimited)} rateLimited={rateLimited} onRetry={() => loadQuestions()} />
+            </div>
         )}
     </div>
 )
