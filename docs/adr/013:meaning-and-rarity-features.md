@@ -85,3 +85,14 @@ Two changes after the first run: train grew to 600 with a **blind-spot batch** (
 With equal tuning, words + meaning ties words alone on every metric; the blind-spot gap is one question out of 16. Meaning alone blocks more of the blind spot but is worse at everything else. Scores are lower than the first run because nested CV is stricter and batch 6 added harder questions, so the two runs aren't directly comparable.
 
 **Decision: ship words-only L1 logreg** (simplest, fastest, readable, same score). Zipf and IDF are dropped. Embeddings are revisited only if train gains many more blind-spot examples. Caveat for later test scoring: the blind-spot clue words were chosen after seeing test misses, so test is no longer a clean final check; the serving audit is.
+
+## Follow-up (2026-12-23): numbers and ages
+
+Idea: numbers might flag directed questions. A plain "has a digit" flag has **no signal**: 38% of labelled questions are directed with or without a digit, because most numbers are dates, prices and counts (*"2020"*, *"under 50$"*, *"1000 years ago"*). Ages specifically do signal it (*"Men 40+"*, *"M27"*, *"29M."*), so an age flag (`SHAPE_age`) was tested on top of the live word features, same nested CV:
+
+| | general P at 0.8 | good kept | weird / 100 served | AP | macro F1 |
+|---|---|---|---|---|---|
+| A words (live) | 0.914 | 0.78 | 8.6 | 0.911 | 0.708 ± 0.013 |
+| A words + age | 0.912 | 0.78 | 8.8 | 0.909 | 0.708 ± 0.013 |
+
+No change beyond noise. Only 7 of 597 train questions mention an age (6 directed), and most of those also open with a group word the model already uses. Not shipped; worth retrying once train has more age examples (18 served questions match the age pattern). Script: `src/ml/directed/compare_age.py`.

@@ -1,0 +1,45 @@
+{
+  "age questions in train": 7,
+  "A words (live)": {
+    "general P @0.8": 0.914271327505699,
+    "good kept @0.8": 0.7796296296296297,
+    "weird per 100 served": 8.57286724943009,
+    "AP general": 0.9109712568336663,
+    "macro f1": 0.7079125221566155,
+    "blind spot blocked": 0.375,
+    "general P": 0.8425855697189606,
+    "general R": 0.950925925925926,
+    "fixable P": 0.7067242025359297,
+    "fixable R": 0.6194225721784777,
+    "unsalvageable P": 0.6814464497112898,
+    "unsalvageable R": 0.4909090909090909,
+    "macro f1 spread": 0.013472000463005404,
+    "blind spot n": 16,
+    "tuning picks": {
+      "C=1.0 L2": 7,
+      "C=1.0 L1": 7,
+      "C=0.1 L2": 1
+    }
+  },
+  "A words + age": {
+    "general P @0.8": 0.9121602224865398,
+    "good kept @0.8": 0.7787037037037038,
+    "weird per 100 served": 8.78397775134601,
+    "AP general": 0.9093138215476041,
+    "macro f1": 0.7081515422843023,
+    "blind spot blocked": 0.375,
+    "general P": 0.8447664956465797,
+    "general R": 0.9518518518518517,
+    "fixable P": 0.7071030873139356,
+    "fixable R": 0.6141732283464567,
+    "unsalvageable P": 0.6756277151345799,
+    "unsalvageable R": 0.4969696969696969,
+    "macro f1 spread": 0.013343510266596683,
+    "blind spot n": 16,
+    "tuning picks": {
+      "C=1.0 L2": 6,
+      "C=1.0 L1": 8,
+      "C=0.1 L2": 1
+    }
+  }
+}
