@@ -27,6 +27,11 @@ DECKS = {
     "guys": r"^\s*(men|guys|gentlemen|fellas|dudes|boys|males|bros)\M|^\s*(as an?|for) (man|men|guy|guys|dude|dudes|male|dad|father|husband)\M|,\s*(men|guys|fellas|gentlemen|dudes|bros)\s*[?!.]*\s*$",
 }
 
+# questions that talk about the site they came from ("tell Reddit", "Redditors", "this app") aren't served anywhere.
+# the pipeline rejects new ones (mentions_platform in src/transform/filters.py, kept in sync), this hides the ones already in
+# the table. to bring them back: drop the "q.text !~* %s" conditions below
+PLATFORM = r"\m(reddit\w*|subreddits?|r/\w+|redditors?|upvot\w*|downvot\w*|lemmy\w*|lemmings?)\M|\mthis (app|sub|site|thread|post|community)\M|\min the comments\M"
+
 def fetch_random_question(
         topic: list[str] | None = None,
         min_intimacy: float | None = None,
@@ -34,8 +39,8 @@ def fetch_random_question(
         ):
     with pool.connection() as conn:
 
-        conditions = ["q.p_general >= %s", "q.p_personal >= %s"]
-        params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD]
+        conditions = ["q.p_general >= %s", "q.p_personal >= %s", "q.text !~* %s"]
+        params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD, PLATFORM]
 
         if topic:
             # join %s by the number of topics written, eg: placeholders = '%s,%s'
@@ -74,12 +79,12 @@ def fetch_random_questions(
         deck: str | None = None):
     with pool.connection() as conn:
 
-        conditions = ["q.p_general >= %s", "q.p_personal >= %s"]
-        params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD]
+        conditions = ["q.p_general >= %s", "q.p_personal >= %s", "q.text !~* %s"]
+        params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD, PLATFORM]
         if deck:
             # a special deck replaces the main feed's filters (and ignores intimacy)
-            conditions = ["q.p_general < %s", "q.text ~* %s"]
-            params = [SERVE_THRESHOLD, DECKS[deck]]
+            conditions = ["q.p_general < %s", "q.text ~* %s", "q.text !~* %s"]
+            params = [SERVE_THRESHOLD, DECKS[deck], PLATFORM]
             min_intimacy = max_intimacy = None
 
         if topic:

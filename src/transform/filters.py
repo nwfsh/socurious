@@ -45,6 +45,13 @@ def targets_reddit_audience(title: str) -> bool:
     t = title.lower()
     return bool(re.search(r'\bof reddit\b', t))
 
+## talks about the site it was posted on ("tell Reddit", "Redditors", "this subreddit", "this app"), not a question for a friend
+## kept in sync with PLATFORM in src/api/repository/question_repo.py, which hides the ones already in the questions table
+PLATFORM_PATTERN = r"\b(reddit\w*|subreddits?|r/\w+|redditors?|upvot\w*|downvot\w*|lemmy\w*|lemmings?)\b|\bthis (app|sub|site|thread|post|community)\b|\bin the comments\b"
+
+def mentions_platform(title: str) -> bool:
+    return bool(re.search(PLATFORM_PATTERN, title, re.IGNORECASE))
+
 def is_ama_format(title: str) -> bool:
     """Reddit AMA posts: 'ama' as a standalone word, often with age/gender flair."""
     return bool(re.search(r'\bama\b', title.lower()))
@@ -71,6 +78,8 @@ def format_reject(title: str) -> tuple[bool, str | None, str | None]:
         return True, "contains_im", None
     if is_ama_format(title):
         return True, "is_ask_me_anything", None
+    if mentions_platform(title):
+        return True, "mentions_platform", None
 
     # if not is_english(title):
     #     return True, "not_english"
