@@ -30,7 +30,7 @@ DECKS = {
 # questions that talk about the site they came from ("tell Reddit", "Redditors", "this app") aren't served anywhere.
 # the pipeline rejects new ones (mentions_platform in src/transform/filters.py, kept in sync), this hides the ones already in
 # the table. to bring them back: drop the "q.text !~* %s" conditions below
-PLATFORM = r"\m(reddit\w*|subreddits?|r/\w+|redditors?|upvot\w*|downvot\w*|lemmy\w*|lemmings?)\M|\mthis (app|sub|site|thread|post|community)\M|\min the comments\M"
+PLATFORM = r"\m(reddit\w*|subreddits?|r/\w+|redditors?|upvot\w*|downvot\w*|lemmy\w*|lemmings?|fediverse|fedi|piefed|kbin|mbin|mastodon)\M|\mthis (app|sub|site|thread|post|community)\M|\min the comments\M"
 
 def fetch_random_question(
         topic: list[str] | None = None,

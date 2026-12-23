@@ -47,7 +47,7 @@ def targets_reddit_audience(title: str) -> bool:
 
 ## talks about the site it was posted on ("tell Reddit", "Redditors", "this subreddit", "this app"), not a question for a friend
 ## kept in sync with PLATFORM in src/api/repository/question_repo.py, which hides the ones already in the questions table
-PLATFORM_PATTERN = r"\b(reddit\w*|subreddits?|r/\w+|redditors?|upvot\w*|downvot\w*|lemmy\w*|lemmings?)\b|\bthis (app|sub|site|thread|post|community)\b|\bin the comments\b"
+PLATFORM_PATTERN = r"\b(reddit\w*|subreddits?|r/\w+|redditors?|upvot\w*|downvot\w*|lemmy\w*|lemmings?|fediverse|fedi|piefed|kbin|mbin|mastodon)\b|\bthis (app|sub|site|thread|post|community)\b|\bin the comments\b"
 
 def mentions_platform(title: str) -> bool:
     return bool(re.search(PLATFORM_PATTERN, title, re.IGNORECASE))
