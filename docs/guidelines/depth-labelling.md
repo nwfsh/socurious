@@ -45,6 +45,7 @@ This file is meant to change. When I make a new call while labelling, I add it t
 | 6 | *"Who do you respect more, a person who claims everything they don't like is fake, or a sane person?"* | Diving Deeper | An opinion, not a simple everyday thing. | 2026-12-22 |
 | 7 | *"What is your delulu, meet-cute fantasy?"* | Abyss | A secret hope or fantasy is vulnerable, even when the wording is playful. | 2026-12-22 |
 | 4 | *"What is something you notice about yourself that others might not?"* | Abyss | Self-perception is vulnerable. | 2026-12-22 |
+| 8 | *"What's the most ridiculous rumour you've heard about yourself?"* | Diving Deeper | Even a silly answer can be embarrassing: you wonder if people will see you differently after saying it. | 2026-12-23 |
 
 ## Change log
 
@@ -52,3 +53,4 @@ This file is meant to change. When I make a new call while labelling, I add it t
 - 2026-12-22: how you see yourself (self-perception) moved from Diving Deeper to Abyss.
 - 2026-12-22: depth = how transparent you have to be about your own wants and desires; advice stays low.
 - 2026-12-22: Surface is only simple everyday things; opinions on debatable or controversial topics are Diving Deeper.
+- 2026-12-23: questions where the answer could change how people see you (embarrassing, even if funny) are at least Diving Deeper.
