@@ -48,6 +48,13 @@ This file is meant to change. When I make a new call while labelling, I add it t
 | 7 | *"What is your delulu, meet-cute fantasy?"* | Abyss | A secret hope or fantasy is vulnerable, even when the wording is playful. | 2026-12-22 |
 | 4 | *"What is something you notice about yourself that others might not?"* | Abyss | Self-perception is vulnerable. | 2026-12-22 |
 | 8 | *"What's the most ridiculous rumour you've heard about yourself?"* | Diving Deeper | Even a silly answer can be embarrassing: you wonder if people will see you differently after saying it. | 2026-12-23 |
+| 9 | *"What's the most underrated skill you have?"*, *"What are your special skills?"* | Abyss | Saying what you're good at is self-perception, even when it sounds light. | 2026-12-24 |
+| 10 | *"What makes you interested in a girl?"*, *"What's a niche thing you find attractive?"* | Diving Deeper | What you're attracted to in others, same as "dream partner traits". | 2026-12-24 |
+| 11 | *"What's a hill you'll die on?"* vs *"What's an unpopular political opinion you'll defend?"* | Diving Deeper vs Abyss | Same idea, but the framing changes what you think of: "hill" invites a light pet take, "unpopular political" makes you defend something people could judge you for. | 2026-12-24 |
+| 12 | *"How much should your partner change you?"*, *"Your take on changing yourself physically for a partner?"* | Abyss | Both make you think about your own body/self and what you'd give up for someone. | 2026-12-24 |
+| 13 | *"What is one opinion you changed completely as you got older?"* | Abyss | An exception to the past-lessons rule: admitting you were wrong about something you believed. | 2026-12-24 |
+| 14 | *"What is a strange prediction you are certain of?"* | Abyss | Stigma: people are scared to say it in case they sound crazy. | 2026-12-24 |
+| 15 | *"What was life like living with siblings?"*, *"What fictional character's death hit you harder than expected?"* | Diving Deeper | Family memories and things that moved you are feelings, not simple tastes. | 2026-12-24 |
 
 ## Change log
 
@@ -59,3 +66,4 @@ This file is meant to change. When I make a new call while labelling, I add it t
 - 2026-12-24: current flaws and weaknesses are Abyss; past experiences are lower (Diving Deeper), since they come out as lessons.
 - 2026-12-24: past stuff that's still hard to talk about (cheating, losing someone) stays Abyss.
 - 2026-12-24: advice and life lessons moved from Surface to Diving Deeper (matches how I'd been labelling them).
+- 2026-12-24: consistency pass after finishing all 300: 11 labels changed, edge cases 9 to 15 added.
