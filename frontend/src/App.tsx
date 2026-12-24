@@ -356,6 +356,75 @@ async function copyQuestion() {
   copiedTimer.current = window.setTimeout(() => setCopied(false), 1500)
 }
 
+// admin hide button (only me): hides the card on top from the site for good (POST /questions/{id}/hide, migration 011).
+// the key is NEVER in the site's env (VITE_ vars end up in the public js): click the little grey dot in the bottom left
+// corner, type the key once, and it's kept in this browser only (?admin works too). "forget key" (or ?admin=off)
+// removes it. the api checks it against ADMIN_KEY in its own env
+const ADMIN_STORE = 'socurious-admin-key'
+const [adminKey, setAdminKey] = useState<string | null>(() => {
+  try { return localStorage.getItem(ADMIN_STORE) } catch { return null }
+})
+useEffect(() => {
+  const url = new URL(window.location.href)
+  const flag = url.searchParams.get('admin')
+  if (flag === null) return
+  try {
+    if (flag === 'off') { localStorage.removeItem(ADMIN_STORE); setAdminKey(null) }
+    else {
+      const key = window.prompt('admin key')?.trim()
+      if (key) { localStorage.setItem(ADMIN_STORE, key); setAdminKey(key) }
+    }
+  } catch { /* storage blocked: nothing saved */ }
+  url.searchParams.delete('admin')
+  window.history.replaceState(null, '', url)
+}, [])
+// the last one hidden, for undo; and a short note ("hidden", "wrong key", ...)
+const [lastHidden, setLastHidden] = useState<{ id: number, text: string } | null>(null)
+const [adminNote, setAdminNote] = useState('')
+const [adminOpen, setAdminOpen] = useState(false)
+// the grey dot: no key yet -> ask for it; key saved -> open / close the hide controls
+function adminDot() {
+  if (adminKey) return setAdminOpen(o => !o)
+  const key = window.prompt('admin key')?.trim()
+  if (!key) return
+  try { localStorage.setItem(ADMIN_STORE, key) } catch { /* storage blocked: works until the tab closes */ }
+  setAdminKey(key)
+  setAdminNote('')
+  setAdminOpen(true)
+}
+function forgetKey() {
+  try { localStorage.removeItem(ADMIN_STORE) } catch { /* nothing to forget */ }
+  setAdminKey(null)
+  setAdminOpen(false)
+  setLastHidden(null)
+  setAdminNote('')
+}
+async function setHidden(id: number, hide: boolean) {
+  if (!adminKey) return false
+  const res = await fetch(`${import.meta.env.VITE_API_URL}/questions/${id}/hide`, {
+    method: hide ? 'POST' : 'DELETE', headers: { 'X-Admin-Key': adminKey },
+  }).catch(() => null)
+  if (res?.status === 401) {
+    try { localStorage.removeItem(ADMIN_STORE) } catch { /* nothing to forget */ }
+    setAdminKey(null)
+    setAdminNote('wrong key, click the dot to type it again')
+    return false
+  }
+  if (!res?.ok) { setAdminNote("couldn't reach the api"); return false }
+  return true
+}
+async function hideCurrent() {
+  const q = questions.find(x => x.text === current)
+  if (!q || !(await setHidden(q.id, true))) return
+  setLastHidden({ id: q.id, text: q.text })
+  setAdminNote('hidden for good')
+}
+async function undoHide() {
+  if (!lastHidden || !(await setHidden(lastHidden.id, false))) return
+  setAdminNote('back in the deck')
+  setLastHidden(null)
+}
+
 // "end session": the cards go back and the box slides down; in the empty space, how many questions you went through,
 // then the goodbye, then the original SoCurious box comes back up closed. the count starts over
 // both messages play while the cards go back in (~5.2s, SLOW_SPEED in CardBox): the count, a fade, then the goodbye,
@@ -685,6 +754,23 @@ return (
         {askPlayers && <PlayersPopup initial={players} onDone={names => { setPlayers(names); setTurn(t => (t < names.length ? t : 0)); setAskPlayers(false) }} />}
 
         {isWide && footer}
+
+        {/* admin: a little grey dot in the bottom left corner (see ADMIN_STORE). open, it shows the hide controls */}
+        <div className="fixed bottom-3 left-3 z-20 flex items-center gap-4 text-xs text-zinc-500">
+            <button onClick={adminDot} aria-label="admin" title="admin" className="w-4 h-4 flex items-center justify-center opacity-60 hover:opacity-100">
+                <span className="block w-1.5 h-1.5 rounded-full" style={{ backgroundColor: adminKey ? '#a1a1aa' : '#d4d4d8' }} />
+            </button>
+            {adminKey && adminOpen && (
+                <>
+                    <button onClick={hideCurrent} disabled={!current || lastHidden?.text === current} className="underline underline-offset-4 hover:text-zinc-800 disabled:opacity-40" style={{ color: MAROON }}>
+                        hide this question
+                    </button>
+                    {lastHidden && <button onClick={undoHide} className="underline underline-offset-4 hover:text-zinc-800">undo</button>}
+                    <button onClick={forgetKey} className="underline underline-offset-4 hover:text-zinc-800">forget key</button>
+                </>
+            )}
+            {adminNote && (adminOpen || !adminKey) && <span aria-live="polite">{adminNote}</span>}
+        </div>
 
         {isWide ? (
             <div className="h-svh overflow-hidden pt-6">

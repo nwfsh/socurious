@@ -1,5 +1,8 @@
-from fastapi import APIRouter, Query, Request 
-from src.api.services.question_service import get_random_question, get_random_questions
+import os
+import secrets
+
+from fastapi import APIRouter, Header, HTTPException, Query, Request
+from src.api.services.question_service import get_random_question, get_random_questions, hide_question
 from src.api.limiter import limiter
 from typing import List, Literal
 
@@ -30,3 +33,28 @@ def random_questions(
         deck: Literal["girls", "guys"] | None = None,  # special decks, see DECKS in question_repo
         ):
     return get_random_questions(topic=topic, min_intimacy=min_intimacy, max_intimacy=max_intimacy, limit=limit, deck=deck)
+
+
+# admin hide button: only works with the right X-Admin-Key header. ADMIN_KEY lives in the api's env only (never the
+# site's VITE_ env, that gets bundled into the public js). no ADMIN_KEY set = hiding is switched off
+ADMIN_RATE_LIMIT = "30/minute"
+
+
+def check_admin(key: str | None):
+    admin_key = os.getenv("ADMIN_KEY", "")
+    if not admin_key or not key or not secrets.compare_digest(key, admin_key):  # compare_digest: no timing hints
+        raise HTTPException(status_code=401, detail="Not allowed")
+
+
+@router.post("/{question_id}/hide")
+@limiter.limit(ADMIN_RATE_LIMIT)
+def hide(request: Request, question_id: int, x_admin_key: str | None = Header(None)):
+    check_admin(x_admin_key)
+    return hide_question(question_id, True)
+
+
+@router.delete("/{question_id}/hide")
+@limiter.limit(ADMIN_RATE_LIMIT)
+def unhide(request: Request, question_id: int, x_admin_key: str | None = Header(None)):
+    check_admin(x_admin_key)
+    return hide_question(question_id, False)

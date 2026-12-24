@@ -31,8 +31,8 @@ allowed_origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(","
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
-    allow_methods=["GET"],
-    allow_headers=[],
+    allow_methods=["GET", "POST", "DELETE"],  # POST / DELETE: the admin hide button
+    allow_headers=["X-Admin-Key"],
 )
 
 @app.middleware("http")

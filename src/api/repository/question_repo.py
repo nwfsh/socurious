@@ -43,7 +43,7 @@ def fetch_random_question(
         ):
     with pool.connection() as conn:
 
-        conditions = ["q.p_general >= %s", "q.p_personal >= %s", "q.text !~* %s", "q.text !~* %s"]
+        conditions = ["q.p_general >= %s", "q.p_personal >= %s", "q.text !~* %s", "q.text !~* %s", "q.hidden_at IS NULL"]
         params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD, PLATFORM, ASSUMES]
 
         if topic:
@@ -83,11 +83,11 @@ def fetch_random_questions(
         deck: str | None = None):
     with pool.connection() as conn:
 
-        conditions = ["q.p_general >= %s", "q.p_personal >= %s", "q.text !~* %s", "q.text !~* %s"]
+        conditions = ["q.p_general >= %s", "q.p_personal >= %s", "q.text !~* %s", "q.text !~* %s", "q.hidden_at IS NULL"]
         params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD, PLATFORM, ASSUMES]
         if deck:
             # a special deck replaces the main feed's filters (and ignores intimacy)
-            conditions = ["q.p_general < %s", "q.text ~* %s", "q.text !~* %s", "q.text !~* %s"]
+            conditions = ["q.p_general < %s", "q.text ~* %s", "q.text !~* %s", "q.text !~* %s", "q.hidden_at IS NULL"]
             params = [SERVE_THRESHOLD, DECKS[deck], PLATFORM, ASSUMES]
             min_intimacy = max_intimacy = None
 
@@ -119,3 +119,14 @@ def fetch_random_questions(
         """, params + [limit]).fetchall()
 
     return [{"id": r[0], "text": r[1], "intimacy_score": float(r[2])} for r in rows]
+
+
+# hand-picked blacklist (migration 011): the admin hide button on the site. hidden questions are skipped everywhere above
+# (q.hidden_at IS NULL). returns False if there's no question with that id
+def set_hidden(question_id: int, hidden: bool) -> bool:
+    with pool.connection() as conn:
+        row = conn.execute(
+            f"UPDATE questions SET hidden_at = {'NOW()' if hidden else 'NULL'} WHERE id = %s RETURNING id",
+            (question_id,),
+        ).fetchone()
+    return row is not None
