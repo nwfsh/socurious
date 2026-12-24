@@ -1,0 +1,468 @@
+{"id": 10894, "model": "llama3.1:8b", "level": 1, "reason": "Reflective, but often answered lightly."}
+{"id": 11102, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing a personal experience and feelings about a specific year."}
+{"id": 8254, "model": "llama3.1:8b", "level": 1, "reason": "A real experience, but about someone else's change, not your own vulnerability."}
+{"id": 10170, "model": "llama3.1:8b", "level": 1, "reason": "An opinion on a debatable topic"}
+{"id": 7378, "model": "llama3.1:8b", "level": 2, "reason": "It's a vulnerable question about your own physical sensations and intuition."}
+{"id": 10604, "model": "llama3.1:8b", "level": 1, "reason": "It reveals your spending habits and priorities, which can be a reflection of your values and financial management."}
+{"id": 7806, "model": "llama3.1:8b", "level": 1, "reason": "Reflective, but often answered lightly, and involves sharing a personal experience."}
+{"id": 7525, "model": "llama3.1:8b", "level": 2, "reason": "Self-perception is vulnerable."}
+{"id": 10070, "model": "llama3.1:8b", "level": 1, "reason": "It's a personal experience and opinion, but not necessarily vulnerable or about current flaws."}
+{"id": 7338, "model": "llama3.1:8b", "level": 1, "reason": "It's a reflective experience that shows how you've grown, but not necessarily a deeply personal or vulnerable one."}
+{"id": 4506, "model": "llama3.1:8b", "level": 1, "reason": "Reflects on past experiences and feelings, but not necessarily vulnerable or about current desires."}
+{"id": 8382, "model": "llama3.1:8b", "level": 1, "reason": "An opinion on a debatable topic"}
+{"id": 8472, "model": "llama3.1:8b", "level": 1, "reason": "It reveals a personal experience and a feeling about others, which is vulnerable."}
+{"id": 9002, "model": "llama3.1:8b", "level": 2, "reason": "You're sharing a vulnerable experience and potentially admitting to things you're not proud of."}
+{"id": 6187, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing personal feelings and opinions on what matters most, which is a vulnerable aspect of one's life."}
+{"id": 13024, "model": "llama3.1:8b", "level": 0, "reason": "Simple everyday thing, can be answered with anyone."}
+{"id": 4662, "model": "llama3.1:8b", "level": 1, "reason": "An opinion on a debatable topic"}
+{"id": 7286, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and experience that shows how you see relationships."}
+{"id": 13031, "model": "llama3.1:8b", "level": 0, "reason": "It's a simple everyday thing, a fact about your tastes."}
+{"id": 7751, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory, but it's also a feeling and a reflection on how you've changed."}
+{"id": 4643, "model": "llama3.1:8b", "level": 1, "reason": "Opinion on a debatable topic"}
+{"id": 6385, "model": "llama3.1:8b", "level": 1, "reason": "It reveals a change in your interests and tastes over time, which is a personal reflection."}
+{"id": 4707, "model": "llama3.1:8b", "level": 1, "reason": "A memory or experience that shows a bit of how you've lived, but not a deep secret or vulnerability."}
+{"id": 10842, "model": "llama3.1:8b", "level": 2, "reason": "A secret hope or fantasy is vulnerable, even when the wording is playful."}
+{"id": 10745, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory or experience you'd like to have with someone, showing how you see the relationship."}
+{"id": 8378, "model": "llama3.1:8b", "level": 2, "reason": "Requires vulnerability about past struggles and commitments"}
+{"id": 8588, "model": "llama3.1:8b", "level": 2, "reason": "This question requires vulnerability and self-perception, making it a deep and personal inquiry."}
+{"id": 9369, "model": "llama3.1:8b", "level": 2, "reason": "It requires vulnerability about your current desires and feelings."}
+{"id": 7794, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing a personal and potentially embarrassing experience."}
+{"id": 5407, "model": "llama3.1:8b", "level": 1, "reason": "It involves a memory and feelings about helping someone, but doesn't necessarily require vulnerability about your own desires or insecurities."}
+{"id": 9208, "model": "llama3.1:8b", "level": 1, "reason": "It's a personal financial situation that requires vulnerability to discuss."}
+{"id": 11331, "model": "llama3.1:8b", "level": 1, "reason": "It's a debatable topic and requires some reflection on past experiences."}
+{"id": 11720, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and an opinion on a debatable topic."}
+{"id": 12428, "model": "llama3.1:8b", "level": 2, "reason": "Requires vulnerability and self-reflection on past choices and personal growth."}
+{"id": 8356, "model": "llama3.1:8b", "level": 1, "reason": "It requires a personal experience and some level of self-reflection."}
+{"id": 12657, "model": "llama3.1:8b", "level": 0, "reason": "A simple everyday thing, not requiring vulnerability or deep emotions."}
+{"id": 4900, "model": "llama3.1:8b", "level": 2, "reason": "Self-perception and vulnerability about one's own uniqueness"}
+{"id": 8222, "model": "llama3.1:8b", "level": 1, "reason": "A memory or experience that shows how you've been influenced by your pet."}
+{"id": 5383, "model": "llama3.1:8b", "level": 0, "reason": "It's a simple everyday thing, about a preference."}
+{"id": 11791, "model": "llama3.1:8b", "level": 1, "reason": "This question requires a personal experience and a feeling about your future, which is a bit vulnerable."}
+{"id": 9557, "model": "llama3.1:8b", "level": 1, "reason": "A memory or experience that shows vulnerability, but not necessarily a deep secret or personal struggle."}
+{"id": 7471, "model": "llama3.1:8b", "level": 2, "reason": "Requires vulnerability about personal growth and self-perception"}
+{"id": 6391, "model": "llama3.1:8b", "level": 1, "reason": "Asking about someone's emotional state is a memory/experience/feeling question."}
+{"id": 8727, "model": "llama3.1:8b", "level": 1, "reason": "An opinion on a debatable topic, but the framing invites a light take."}
+{"id": 10801, "model": "llama3.1:8b", "level": 1, "reason": "A memory from childhood is a feeling and experience, not a simple everyday thing."}
+{"id": 10703, "model": "llama3.1:8b", "level": 0, "reason": "A simple preference about a common product"}
+{"id": 6532, "model": "llama3.1:8b", "level": 2, "reason": "This question is about a specific sexual experience, which can be a vulnerable topic to discuss."}
+{"id": 11123, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory or experience that shows how you feel about others' opinions on your appearance."}
+{"id": 10582, "model": "llama3.1:8b", "level": 1, "reason": "It's an opinion on a debatable topic, requiring some reflection on how you feel about social interactions."}
+{"id": 11305, "model": "llama3.1:8b", "level": 1, "reason": "Opinion on a debatable topic in fiction"}
+{"id": 11016, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory-based question that requires some reflection and emotional vulnerability."}
+{"id": 5940, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and experience that shows how you see others or the world."}
+{"id": 10711, "model": "llama3.1:8b", "level": 0, "reason": "It's a simple everyday habit."}
+{"id": 5325, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and a feeling about someone you don't know personally."}
+{"id": 4671, "model": "llama3.1:8b", "level": 2, "reason": "It's a past experience that could still be embarrassing or hurtful to share."}
+{"id": 6215, "model": "llama3.1:8b", "level": 1, "reason": "It's a personal experience and a feeling, not a simple everyday thing."}
+{"id": 7442, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and experience, not just a simple preference."}
+{"id": 10019, "model": "llama3.1:8b", "level": 1, "reason": "Requires a memory or experience to answer honestly"}
+{"id": 9488, "model": "llama3.1:8b", "level": 0, "reason": "A simple everyday thing that can be answered with anyone."}
+{"id": 12024, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and a feeling about how you see yourself."}
+{"id": 4891, "model": "llama3.1:8b", "level": 1, "reason": "It's a personal opinion on a debatable topic, requiring some emotional vulnerability."}
+{"id": 9917, "model": "llama3.1:8b", "level": 1, "reason": "It involves sharing memories, experiences, or opinions on debatable topics, which requires a level of vulnerability and closeness."}
+{"id": 13036, "model": "llama3.1:8b", "level": 1, "reason": "Opinion on a debatable topic"}
+{"id": 11059, "model": "llama3.1:8b", "level": 1, "reason": "It involves sharing a personal experience or feeling."}
+{"id": 11606, "model": "llama3.1:8b", "level": 2, "reason": "This question requires vulnerability and self-reflection about one's own identity and desires."}
+{"id": 5211, "model": "llama3.1:8b", "level": 0, "reason": "A simple, everyday fact about one's email inbox."}
+{"id": 8783, "model": "llama3.1:8b", "level": 2, "reason": "It reveals a past experience that still has emotional impact and requires vulnerability to share."}
+{"id": 5640, "model": "llama3.1:8b", "level": 1, "reason": "You'd share a memory or experience related to Messi, which is a feeling or opinion."}
+{"id": 5539, "model": "llama3.1:8b", "level": 1, "reason": "A memory of a past experience, but not necessarily a deeply personal or vulnerable one."}
+{"id": 12064, "model": "llama3.1:8b", "level": 1, "reason": "It's a debatable topic and requires sharing your personal feelings and opinions."}
+{"id": 5934, "model": "llama3.1:8b", "level": 1, "reason": "It's an opinion on a debatable topic, but not a deeply personal or vulnerable one."}
+{"id": 7595, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory or experience that shows how you see the world or yourself."}
+{"id": 9852, "model": "llama3.1:8b", "level": 2, "reason": "It reveals a personal experience with a sensitive topic and requires vulnerability."}
+{"id": 4931, "model": "llama3.1:8b", "level": 2, "reason": "Admitting current flaws and weaknesses is vulnerable."}
+{"id": 5827, "model": "llama3.1:8b", "level": 1, "reason": "It reveals your current interests and passions, which can be a personal and vulnerable topic."}
+{"id": 4946, "model": "llama3.1:8b", "level": 2, "reason": "Admitting something you struggle with now is scary to share."}
+{"id": 9805, "model": "llama3.1:8b", "level": 0, "reason": "A simple everyday habit"}
+{"id": 6374, "model": "llama3.1:8b", "level": 1, "reason": "It's a question about memories and feelings, how you see others or the world, and opinions on a debatable topic."}
+{"id": 7771, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing a personal experience or feeling about managing fatigue."}
+{"id": 7534, "model": "llama3.1:8b", "level": 1, "reason": "It requires a memory or experience and a feeling about how others see you."}
+{"id": 6696, "model": "llama3.1:8b", "level": 2, "reason": "Self-perception and a vulnerable admission of something you wish you had learned from your mother."}
+{"id": 12725, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and experience, but not necessarily a deeply personal or vulnerable one."}
+{"id": 4520, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing an opinion on a debatable topic."}
+{"id": 11841, "model": "llama3.1:8b", "level": 1, "reason": "Even a silly answer can be embarrassing: you wonder if people will see you differently after saying it."}
+{"id": 7610, "model": "llama3.1:8b", "level": 0, "reason": "It's a simple everyday thing, a fact about their taste."}
+{"id": 5669, "model": "llama3.1:8b", "level": 1, "reason": "It involves a personal experience and a desire for change, but not a deep vulnerability."}
+{"id": 6274, "model": "llama3.1:8b", "level": 1, "reason": "It involves memories, experiences, and feelings about others or the world."}
+{"id": 7975, "model": "llama3.1:8b", "level": 1, "reason": "It reveals a bit about your preferences and habits, but also shows how you feel about being alone."}
+{"id": 9768, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory or experience that shows how you see the world or others."}
+{"id": 10040, "model": "llama3.1:8b", "level": 1, "reason": "It involves a personal experience or memory, which requires some level of vulnerability."}
+{"id": 4837, "model": "llama3.1:8b", "level": 1, "reason": "It's a reflective question about past experiences, but the answer requires some vulnerability and self-awareness."}
+{"id": 9973, "model": "llama3.1:8b", "level": 1, "reason": "Opinion on a debatable topic, requires reflection on personal values and experiences"}
+{"id": 10839, "model": "llama3.1:8b", "level": 2, "reason": "Past experiences with body dysmorphia can be painful to discuss, and admitting to it requires vulnerability."}
+{"id": 10858, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing personal feelings and experiences about your relationship."}
+{"id": 7816, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and a feeling about someone else's actions."}
+{"id": 4840, "model": "llama3.1:8b", "level": 1, "reason": "It requires reflection on past experiences and feelings about how you've changed."}
+{"id": 5085, "model": "llama3.1:8b", "level": 2, "reason": "It reveals a secret desire and is vulnerable to share."}
+{"id": 4726, "model": "llama3.1:8b", "level": 2, "reason": "It requires vulnerability and sharing a personal experience of a life-threatening situation."}
+{"id": 6993, "model": "llama3.1:8b", "level": 1, "reason": "It reveals your emotional response to giving, which is a personal feeling."}
+{"id": 7767, "model": "llama3.1:8b", "level": 2, "reason": "It reveals a deep curiosity about someone's personal life and a willingness to confront potentially vulnerable or intimate moments."}
+{"id": 11474, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing a personal experience and opinion on a debatable topic."}
+{"id": 7240, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing a personal experience or feeling about a common thing."}
+{"id": 10162, "model": "llama3.1:8b", "level": 1, "reason": "Opinion on a debatable topic"}
+{"id": 5851, "model": "llama3.1:8b", "level": 2, "reason": "Admitting irrational fears reveals vulnerability and requires transparency about your own thoughts and feelings."}
+{"id": 10421, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing your desires and hopes for AI's capabilities."}
+{"id": 6183, "model": "llama3.1:8b", "level": 0, "reason": "A simple everyday question about food"}
+{"id": 9916, "model": "llama3.1:8b", "level": 0, "reason": "A simple everyday thing, a common experience"}
+{"id": 7522, "model": "llama3.1:8b", "level": 2, "reason": "Self-perception is vulnerable, even when it sounds light."}
+{"id": 9957, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and experience that requires some vulnerability to share."}
+{"id": 10414, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing a personal desire and a bit of self-reflection."}
+{"id": 11459, "model": "llama3.1:8b", "level": 1, "reason": "It's a debatable topic that requires a personal opinion and a bit of vulnerability."}
+{"id": 7359, "model": "llama3.1:8b", "level": 1, "reason": "Opinions on debatable or controversial topics are Diving Deeper, and this question implies a reflection on personal growth and change."}
+{"id": 9858, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and experience, but also an opinion on a debatable topic (success of trading bots)"}
+{"id": 9379, "model": "llama3.1:8b", "level": 2, "reason": "It reveals a deep desire for vulnerability and understanding from others."}
+{"id": 11366, "model": "llama3.1:8b", "level": 1, "reason": "It requires reflection on what you value and what you'd want to achieve with a superpower."}
+{"id": 10047, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory-based question that requires reflection on past experiences."}
+{"id": 7124, "model": "llama3.1:8b", "level": 0, "reason": "A simple everyday habit"}
+{"id": 10311, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and opinion on a debatable topic."}
+{"id": 4661, "model": "llama3.1:8b", "level": 0, "reason": "A simple everyday preference"}
+{"id": 11243, "model": "llama3.1:8b", "level": 0, "reason": "It's a simple, everyday thing, and the answer can be given to anyone."}
+{"id": 12592, "model": "llama3.1:8b", "level": 1, "reason": "It's an opinion on a debatable topic, asking for a personal preference."}
+{"id": 8370, "model": "llama3.1:8b", "level": 2, "reason": "It's a vulnerable conversation about what you want to say to someone you miss, and it requires transparency about your own feelings."}
+{"id": 5263, "model": "llama3.1:8b", "level": 2, "reason": "It requires vulnerability to admit what you're struggling with and how it affects you."}
+{"id": 8516, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing personal experiences and opinions on a debatable topic."}
+{"id": 11410, "model": "llama3.1:8b", "level": 1, "reason": "It's an opinion on a debatable topic."}
+{"id": 11946, "model": "llama3.1:8b", "level": 1, "reason": "You'd think about how she might be struggling with organization or clutter, and feel a bit concerned or curious about her living situation."}
+{"id": 7134, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing a personal experience and possibly a negative memory."}
+{"id": 12821, "model": "llama3.1:8b", "level": 1, "reason": "It's a debatable topic and requires a personal opinion on a significant event."}
+{"id": 10549, "model": "llama3.1:8b", "level": 0, "reason": "It's a simple everyday thing, a fact about their taste."}
+{"id": 11473, "model": "llama3.1:8b", "level": 2, "reason": "Self-perception and vulnerability about one's own character"}
+{"id": 6079, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and a feeling, not a simple everyday thing."}
+{"id": 11279, "model": "llama3.1:8b", "level": 1, "reason": "It involves a personal experience and a feeling, not a simple everyday thing."}
+{"id": 12266, "model": "llama3.1:8b", "level": 1, "reason": "An opinion on a debatable topic, but not necessarily a personal or vulnerable one"}
+{"id": 5335, "model": "llama3.1:8b", "level": 0, "reason": "It's a simple everyday thing."}
+{"id": 5711, "model": "llama3.1:8b", "level": 1, "reason": "It requires a personal experience and a feeling of improvement, which is a bit deeper than a simple everyday thing."}
+{"id": 8661, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory-based question that requires some reflection on personal experiences."}
+{"id": 5080, "model": "llama3.1:8b", "level": 2, "reason": "Requires vulnerability and self-reflection on past mistakes and flaws."}
+{"id": 10816, "model": "llama3.1:8b", "level": 2, "reason": "Past experience that still hurts and requires vulnerability to share."}
+{"id": 5343, "model": "llama3.1:8b", "level": 0, "reason": "A simple, everyday question about a personal preference."}
+{"id": 11377, "model": "llama3.1:8b", "level": 0, "reason": "A simple everyday thing, easily answered with anyone."}
+{"id": 4995, "model": "llama3.1:8b", "level": 1, "reason": "It requires a memory and a reflection on how it affected you."}
+{"id": 11655, "model": "llama3.1:8b", "level": 1, "reason": "Memories of past arguments with a partner are a mix of feelings and experiences."}
+{"id": 9000, "model": "llama3.1:8b", "level": 1, "reason": "Requires reflection on personal values, goals, and priorities for the long-term journey."}
+{"id": 6614, "model": "llama3.1:8b", "level": 2, "reason": "It reveals your current fears and desires about your future and relationships."}
+{"id": 5626, "model": "llama3.1:8b", "level": 1, "reason": "It's a reflective question about past experiences and lessons learned."}
+{"id": 9405, "model": "llama3.1:8b", "level": 1, "reason": "An opinion on a debatable topic"}
+{"id": 9949, "model": "llama3.1:8b", "level": 2, "reason": "It reveals your current emotional state and how you cope with difficult situations, which is a vulnerable aspect of yourself."}
+{"id": 8223, "model": "llama3.1:8b", "level": 1, "reason": "A memory of a frustrating experience, but not necessarily a deeply personal or vulnerable one."}
+{"id": 9788, "model": "llama3.1:8b", "level": 0, "reason": "A simple everyday thing, can be answered with anyone."}
+{"id": 6889, "model": "llama3.1:8b", "level": 2, "reason": "Makes you think about your own body/self and what you'd give up for someone."}
+{"id": 7143, "model": "llama3.1:8b", "level": 2, "reason": "This question is about a personal and intimate aspect of one's life, requiring vulnerability and openness."}
+{"id": 4406, "model": "llama3.1:8b", "level": 1, "reason": "It's a debatable topic and requires a personal opinion."}
+{"id": 7326, "model": "llama3.1:8b", "level": 1, "reason": "A memory from childhood that shows how you see the world or yourself."}
+{"id": 9856, "model": "llama3.1:8b", "level": 2, "reason": "It requires vulnerability to admit what's holding you back."}
+{"id": 7062, "model": "llama3.1:8b", "level": 2, "reason": "It requires vulnerability about your current flaws and weaknesses."}
+{"id": 9738, "model": "llama3.1:8b", "level": 1, "reason": "It's a specific memory or feeling that you'd share with a friend."}
+{"id": 5078, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing a personal experience or feeling about a skill you lack."}
+{"id": 11964, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory or experience, not a simple everyday thing."}
+{"id": 7093, "model": "llama3.1:8b", "level": 1, "reason": "A memory and feeling about someone else"}
+{"id": 11486, "model": "llama3.1:8b", "level": 1, "reason": "It's an opinion on a debatable topic and requires some reflection on your habits and feelings."}
+{"id": 11657, "model": "llama3.1:8b", "level": 1, "reason": "It's a debatable topic and requires an opinion"}
+{"id": 4713, "model": "llama3.1:8b", "level": 1, "reason": "A memory or experience that shows how you see yourself or the world, but not necessarily a deep secret or vulnerability."}
+{"id": 10939, "model": "llama3.1:8b", "level": 1, "reason": "It's a personal experience and requires some vulnerability to share."}
+{"id": 12716, "model": "llama3.1:8b", "level": 2, "reason": "It reveals a personal goal and desire, which is a vulnerable thing to share."}
+{"id": 9233, "model": "llama3.1:8b", "level": 2, "reason": "Self-perception of physical attributes is vulnerable."}
+{"id": 6104, "model": "llama3.1:8b", "level": 0, "reason": "It's a simple opinion on a factual experience"}
+{"id": 5723, "model": "llama3.1:8b", "level": 1, "reason": "It comes from your own experience, showing a bit of how you've lived."}
+{"id": 6877, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and experience that shows vulnerability, but not necessarily a secret or something that requires deep self-reflection."}
+{"id": 4666, "model": "llama3.1:8b", "level": 0, "reason": "A simple everyday preference"}
+{"id": 5529, "model": "llama3.1:8b", "level": 2, "reason": "Requires vulnerability and openness about personal relationships and trust"}
+{"id": 8266, "model": "llama3.1:8b", "level": 0, "reason": "A simple everyday thing"}
+{"id": 5580, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory or experience, but not necessarily a deeply personal one, so it's not Abyss."}
+{"id": 6396, "model": "llama3.1:8b", "level": 2, "reason": "Saying what you're good at is self-perception, even when it sounds light."}
+{"id": 4832, "model": "llama3.1:8b", "level": 2, "reason": "It requires vulnerability to admit what you value in someone beyond physical appearance."}
+{"id": 6810, "model": "llama3.1:8b", "level": 2, "reason": "Asking about something you're embarrassed to ask shows vulnerability and self-perception."}
+{"id": 5872, "model": "llama3.1:8b", "level": 1, "reason": "This question reveals a personal financial threshold and how you manage your expenses, which is a matter of personal finance and spending habits."}
+{"id": 9181, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory or experience that shows vulnerability and feelings."}
+{"id": 12514, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and experience that shows how you see the world, but not a deeply personal or vulnerable one."}
+{"id": 5457, "model": "llama3.1:8b", "level": 2, "reason": "It involves vulnerability about your own desires and experiences."}
+{"id": 6759, "model": "llama3.1:8b", "level": 1, "reason": "It's a personal preference and opinion on a debatable topic."}
+{"id": 5450, "model": "llama3.1:8b", "level": 1, "reason": "Opinion on debatable topic"}
+{"id": 10808, "model": "llama3.1:8b", "level": 2, "reason": "It requires vulnerability and openness about your current struggles and pain."}
+{"id": 5329, "model": "llama3.1:8b", "level": 1, "reason": "It's a debatable topic and requires sharing a personal opinion or experience."}
+{"id": 4743, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory or experience that shows how you see the world and its complexities."}
+{"id": 12615, "model": "llama3.1:8b", "level": 1, "reason": "It's a debatable topic and requires an opinion on a historical figure."}
+{"id": 6369, "model": "llama3.1:8b", "level": 1, "reason": "It's a personal preference and opinion on a debatable topic."}
+{"id": 6462, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing a personal experience and insight into how you see others or the world."}
+{"id": 10179, "model": "llama3.1:8b", "level": 2, "reason": "Requires vulnerability and openness about personal experiences with entitlement."}
+{"id": 9278, "model": "llama3.1:8b", "level": 0, "reason": "A simple everyday habit"}
+{"id": 5844, "model": "llama3.1:8b", "level": 1, "reason": "It reveals a personal weakness or temptation, but not a deep-seated vulnerability."}
+{"id": 10078, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing feelings and experiences about how you see others and the world."}
+{"id": 5939, "model": "llama3.1:8b", "level": 2, "reason": "It's a secret hope or fantasy, revealing what you want to be known for."}
+{"id": 9697, "model": "llama3.1:8b", "level": 1, "reason": "Opinion on a debatable topic"}
+{"id": 12905, "model": "llama3.1:8b", "level": 1, "reason": "Opinion on a debatable topic"}
+{"id": 6936, "model": "llama3.1:8b", "level": 1, "reason": "It's a debatable topic and requires sharing an opinion on a sensitive matter."}
+{"id": 9273, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory or experience that requires some reflection and vulnerability."}
+{"id": 9562, "model": "llama3.1:8b", "level": 2, "reason": "This question requires vulnerability and openness about a personal experience, which is a characteristic of the Abyss level."}
+{"id": 4583, "model": "llama3.1:8b", "level": 2, "reason": "Self-perception and vulnerability about one's own appearance"}
+{"id": 6914, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory or experience, but also an opinion on a debatable topic."}
+{"id": 5341, "model": "llama3.1:8b", "level": 1, "reason": "Requires consideration of personal financial goals and priorities."}
+{"id": 9700, "model": "llama3.1:8b", "level": 1, "reason": "Opinion on debatable topic, requires reflection on personal preferences"}
+{"id": 12889, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing a personal opinion on a debatable topic, which is a memory or experience, but not a simple everyday thing."}
+{"id": 10127, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and experience that shows how you see the world and what you value."}
+{"id": 12252, "model": "llama3.1:8b", "level": 0, "reason": "A simple everyday preference"}
+{"id": 9105, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory or experience that shows how you see the world or feel about life."}
+{"id": 4897, "model": "llama3.1:8b", "level": 1, "reason": "A memory or experience that shows feelings and opinions on a personal relationship."}
+{"id": 11718, "model": "llama3.1:8b", "level": 0, "reason": "A simple everyday thing, about a fact or a habit."}
+{"id": 9988, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and opinion on a debatable topic, but not too vulnerable."}
+{"id": 9226, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory or experience that shows vulnerability and self-reflection."}
+{"id": 4656, "model": "llama3.1:8b", "level": 2, "reason": "It reveals a personal and intimate aspect of your desires."}
+{"id": 6268, "model": "llama3.1:8b", "level": 0, "reason": "It's a simple everyday thing, a fact about personal taste."}
+{"id": 7486, "model": "llama3.1:8b", "level": 1, "reason": "It's a sensitive topic that requires vulnerability and openness, but can be discussed with someone you're getting close to."}
+{"id": 8843, "model": "llama3.1:8b", "level": 2, "reason": "Admitting a personal prediction can be vulnerable and stigmatized."}
+{"id": 6576, "model": "llama3.1:8b", "level": 1, "reason": "Opinion on a debatable topic"}
+{"id": 9968, "model": "llama3.1:8b", "level": 1, "reason": "It's a debatable topic and requires sharing personal feelings and opinions."}
+{"id": 5051, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing a personal opinion on a debatable topic."}
+{"id": 9581, "model": "llama3.1:8b", "level": 2, "reason": "It reveals a secret hope or fear of being judged, which is vulnerable."}
+{"id": 10613, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory and a feeling about something that moved you."}
+{"id": 12727, "model": "llama3.1:8b", "level": 1, "reason": "It's a memory or feeling, not a simple everyday thing."}
+{"id": 8365, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing personal experiences and opinions on a debatable topic."}
+{"id": 12826, "model": "llama3.1:8b", "level": 2, "reason": "It reveals a personal experience and a potentially vulnerable aspect of the person's life."}
+{"id": 10123, "model": "llama3.1:8b", "level": 0, "reason": "A simple everyday thing, about a common childhood experience."}
+{"id": 4695, "model": "llama3.1:8b", "level": 1, "reason": "It reveals a memory or experience, and how you see the world, but not a deep vulnerability."}
+{"id": 4988, "model": "llama3.1:8b", "level": 1, "reason": "It requires sharing a personal desire or goal, but not necessarily a vulnerable or secret one."}
+{"id": 5871, "model": "llama3.1:8b", "level": 2, "reason": "You're sharing past experiences that still hurt and made you vulnerable."}
+{"id": 11738, "model": "llama3.1:8b", "level": 1, "reason": "It's an opinion on a debatable topic, but also requires a personal experience or feeling."}
+{"id": 12001, "model": "llama3.1:8b", "level": 2, "reason": "It reveals a current flaw or weakness, and requires vulnerability to answer honestly."}
+{"id": 4412, "model": "llama3.1:8b", "level": 1, "reason": "Requires a personal experience and reflection on how your perspective changed"}
+{"id": 5966, "model": "llama3.1:8b", "level": 1, "reason": "Opinion on a debatable topic"}
+{"id": 8663, "model": "llama3.1:8b", "level": 1, "reason": "It requires some reflection on your daily habits and how they impact your life."}
+{"id": 5340, "model": "llama3.1:8b", "level": 1, "reason": "It requires a memory and reflection on how you see yourself and your habits."}
+{"id": 10608, "model": "llama3.1:8b", "level": 1, "reason": "Opinion on a debatable topic"}
+{"id": 12969, "model": "llama3.1:8b", "level": 0, "reason": "It's a simple everyday thing, not revealing or vulnerable."}
+{"id": 10356, "model": "llama3.1:8b", "level": 2, "reason": "Admitting something you struggle with now is scary to share, especially about your own behavior."}
+{"id": 10894, "model": "qwen2.5:14b", "level": 1, "reason": "Reflective and personal, but often answered lightly."}
+{"id": 11102, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal experiences and feelings."}
+{"id": 8254, "model": "qwen2.5:14b", "level": 1, "reason": "It's about a real experience, but not your own vulnerability."}
+{"id": 10170, "model": "qwen2.5:14b", "level": 1, "reason": "An opinion on a debatable topic."}
+{"id": 7378, "model": "qwen2.5:14b", "level": 1, "reason": "It involves recognizing and understanding personal feelings and bodily reactions, which is introspective but not necessarily about current vulnerabilities or desires."}
+{"id": 10604, "model": "qwen2.5:14b", "level": 1, "reason": "Requires reflecting on personal desires and priorities."}
+{"id": 7806, "model": "qwen2.5:14b", "level": 1, "reason": "It involves reflecting on personal financial experiences and advice, which is a deeper level of self-reflection."}
+{"id": 7525, "model": "qwen2.5:14b", "level": 2, "reason": "Self-perception is vulnerable and personal."}
+{"id": 10070, "model": "qwen2.5:14b", "level": 1, "reason": "Advice comes from personal experience, showing how you've lived."}
+{"id": 7338, "model": "qwen2.5:14b", "level": 1, "reason": "Reflective and personal, but often answered lightly without deep vulnerability."}
+{"id": 4506, "model": "qwen2.5:14b", "level": 2, "reason": "Admitting unexpected changes at a milestone age reveals personal vulnerabilities and fears."}
+{"id": 8382, "model": "qwen2.5:14b", "level": 1, "reason": "An opinion on a debatable topic."}
+{"id": 8472, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal realization and can reveal how you see others or the world."}
+{"id": 9002, "model": "qwen2.5:14b", "level": 2, "reason": "Involves vulnerability and potential pain or regret."}
+{"id": 6187, "model": "qwen2.5:14b", "level": 2, "reason": "This question requires revealing personal values and desires."}
+{"id": 13024, "model": "qwen2.5:14b", "level": 0, "reason": "It's about everyday habits and tastes, not personal vulnerabilities."}
+{"id": 4662, "model": "qwen2.5:14b", "level": 1, "reason": "An opinion on a debatable topic."}
+{"id": 7286, "model": "qwen2.5:14b", "level": 2, "reason": "It involves personal vulnerability and self-reflection on past experiences and regrets."}
+{"id": 13031, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple preference about a hobby."}
+{"id": 7751, "model": "qwen2.5:14b", "level": 2, "reason": "Reflecting on past regrets and cringe moments is vulnerable and personal."}
+{"id": 4643, "model": "qwen2.5:14b", "level": 1, "reason": "An opinion on a debatable topic."}
+{"id": 6385, "model": "qwen2.5:14b", "level": 2, "reason": "This question requires self-reflection on personal growth and current desires, revealing vulnerabilities and changes over time."}
+{"id": 4707, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal experience and potential embarrassment."}
+{"id": 10842, "model": "qwen2.5:14b", "level": 2, "reason": "A secret hope or fantasy is vulnerable, even when the wording is playful."}
+{"id": 10745, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal preferences and desires, but not deep vulnerability."}
+{"id": 8378, "model": "qwen2.5:14b", "level": 2, "reason": "Admitting to a drastic measure you took shows vulnerability and current struggles."}
+{"id": 8588, "model": "qwen2.5:14b", "level": 2, "reason": "It involves self-perception and vulnerability about masculinity and personal identity."}
+{"id": 9369, "model": "qwen2.5:14b", "level": 2, "reason": "It requires vulnerability about personal desires and insecurities."}
+{"id": 7794, "model": "qwen2.5:14b", "level": 1, "reason": "Involves personal and potentially embarrassing scenarios."}
+{"id": 5407, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal experiences and feelings of impact and reciprocity."}
+{"id": 9208, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal financial situations and expectations in a relationship."}
+{"id": 11331, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal experiences and feelings about dating."}
+{"id": 11720, "model": "qwen2.5:14b", "level": 1, "reason": "Evaluating past experiences and feelings about them."}
+{"id": 12428, "model": "qwen2.5:14b", "level": 2, "reason": "Admitting a personal change that improved self-perception is vulnerable."}
+{"id": 8356, "model": "qwen2.5:14b", "level": 1, "reason": "Reflects on personal understanding and experiences."}
+{"id": 12657, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal experience and can reveal feelings or habits."}
+{"id": 4900, "model": "qwen2.5:14b", "level": 2, "reason": "This question requires self-perception and vulnerability to answer honestly."}
+{"id": 8222, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal experience and insight into your relationship with your pet."}
+{"id": 5383, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday habit or preference."}
+{"id": 11791, "model": "qwen2.5:14b", "level": 2, "reason": "This question requires self-reflection on personal desires and future plans, which can be deeply personal and vulnerable to share."}
+{"id": 9557, "model": "qwen2.5:14b", "level": 1, "reason": "Sharing a personal story, even for a radio show, reveals memories and experiences."}
+{"id": 7471, "model": "qwen2.5:14b", "level": 2, "reason": "This question requires vulnerability and openness about personal changes and feelings."}
+{"id": 6391, "model": "qwen2.5:14b", "level": 1, "reason": "It requires sharing current feelings and well-being, which is personal."}
+{"id": 8727, "model": "qwen2.5:14b", "level": 2, "reason": "Admitting a strongly held belief that others might judge you for reveals vulnerability and personal conviction."}
+{"id": 10801, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal memory and emotion."}
+{"id": 10703, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple preference about a taste or habit."}
+{"id": 6532, "model": "qwen2.5:14b", "level": 2, "reason": "Involves personal sexual experiences and vulnerabilities."}
+{"id": 11123, "model": "qwen2.5:14b", "level": 2, "reason": "It involves a painful personal experience and vulnerability."}
+{"id": 10582, "model": "qwen2.5:14b", "level": 2, "reason": "This question asks about personal desires and vulnerabilities related to how others behave around you."}
+{"id": 11305, "model": "qwen2.5:14b", "level": 1, "reason": "Opinion on a debatable topic in fiction."}
+{"id": 11016, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal experiences and emotions."}
+{"id": 5940, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal experiences and feelings."}
+{"id": 10711, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday habit and observation."}
+{"id": 5325, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal emotional response to a public event."}
+{"id": 4671, "model": "qwen2.5:14b", "level": 2, "reason": "Admitting a past mistake that still feels vulnerable."}
+{"id": 6215, "model": "qwen2.5:14b", "level": 2, "reason": "Admitting current struggles with a routine shows vulnerability and current weaknesses."}
+{"id": 7442, "model": "qwen2.5:14b", "level": 0, "reason": "It's about a simple everyday habit or taste."}
+{"id": 10019, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal experiences and perceptions."}
+{"id": 9488, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal experiences and how others perceive you."}
+{"id": 12024, "model": "qwen2.5:14b", "level": 2, "reason": "Admitting a personal flaw or struggle with self-improvement is vulnerable."}
+{"id": 4891, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal feelings and self-perception."}
+{"id": 9917, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday habit."}
+{"id": 13036, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal opinions and feelings about a debatable topic."}
+{"id": 11059, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal feelings and self-care routines."}
+{"id": 11606, "model": "qwen2.5:14b", "level": 2, "reason": "This question involves deep self-perception and personal desires."}
+{"id": 5211, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple fact about your current state."}
+{"id": 8783, "model": "qwen2.5:14b", "level": 2, "reason": "Admitting a past mistake and regret is vulnerable and personal."}
+{"id": 5640, "model": "qwen2.5:14b", "level": 1, "reason": "Reflects on personal memories and feelings about a significant event."}
+{"id": 5539, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal experience and feeling, not just a simple fact."}
+{"id": 12064, "model": "qwen2.5:14b", "level": 1, "reason": "It requires sharing personal boundaries and expectations."}
+{"id": 5934, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal attraction and preferences, but not deep vulnerability."}
+{"id": 7595, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal desires and significant life moments."}
+{"id": 9852, "model": "qwen2.5:14b", "level": 1, "reason": "An opinion on a controversial topic."}
+{"id": 4931, "model": "qwen2.5:14b", "level": 2, "reason": "Admitting current struggles and weaknesses is deeply personal and vulnerable."}
+{"id": 5827, "model": "qwen2.5:14b", "level": 1, "reason": "It reveals current preoccupations and interests, which can be personal."}
+{"id": 4946, "model": "qwen2.5:14b", "level": 2, "reason": "Admitting a current avoidance shows vulnerability and a current struggle."}
+{"id": 9805, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday habit or preference."}
+{"id": 6374, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal feelings and experiences."}
+{"id": 7771, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal feelings and experiences with fatigue."}
+{"id": 7534, "model": "qwen2.5:14b", "level": 1, "reason": "Reflects on personal habits and how others perceive them."}
+{"id": 6696, "model": "qwen2.5:14b", "level": 2, "reason": "Expresses personal desires and vulnerabilities related to parental guidance and personal growth."}
+{"id": 12725, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal memory and potential embarrassment."}
+{"id": 4520, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal beliefs and societal norms."}
+{"id": 11841, "model": "qwen2.5:14b", "level": 1, "reason": "Even a silly answer can be embarrassing and make you wonder how others perceive you."}
+{"id": 7610, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple preference, like a favorite food or color."}
+{"id": 5669, "model": "qwen2.5:14b", "level": 1, "reason": "It requires self-reflection on personal frustrations and desires."}
+{"id": 6274, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal thoughts and feelings."}
+{"id": 7975, "model": "qwen2.5:14b", "level": 1, "reason": "It reveals personal preferences and feelings about solitude."}
+{"id": 9768, "model": "qwen2.5:14b", "level": 1, "reason": "Involves a personal experience and potentially embarrassing memory."}
+{"id": 10040, "model": "qwen2.5:14b", "level": 1, "reason": "It involves sharing a personal or embarrassing memory."}
+{"id": 4837, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal experiences and vulnerabilities."}
+{"id": 9973, "model": "qwen2.5:14b", "level": 1, "reason": "It involves sharing an opinion on someone's traits and characteristics, which can be personal and revealing."}
+{"id": 10839, "model": "qwen2.5:14b", "level": 2, "reason": "It involves personal vulnerability and current struggles."}
+{"id": 10858, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal feelings and ongoing efforts in a relationship."}
+{"id": 7816, "model": "qwen2.5:14b", "level": 1, "reason": "It involves sharing a personal memory and feeling."}
+{"id": 4840, "model": "qwen2.5:14b", "level": 1, "reason": "Reflects on personal growth and changing perspectives over time."}
+{"id": 5085, "model": "qwen2.5:14b", "level": 2, "reason": "Secret hopes and fantasies are vulnerable, even when the topic is sexual."}
+{"id": 4726, "model": "qwen2.5:14b", "level": 2, "reason": "It involves a deeply personal and vulnerable experience."}
+{"id": 6993, "model": "qwen2.5:14b", "level": 1, "reason": "It involves sharing feelings and personal experiences."}
+{"id": 7767, "model": "qwen2.5:14b", "level": 2, "reason": "Choosing to watch a private moment reveals deep personal curiosities and desires."}
+{"id": 11474, "model": "qwen2.5:14b", "level": 1, "reason": "It involves reflecting on personal experiences and perceptions of change."}
+{"id": 7240, "model": "qwen2.5:14b", "level": 1, "reason": "Reflecting on everyday things deeply can reveal underlying fears or anxieties."}
+{"id": 10162, "model": "qwen2.5:14b", "level": 2, "reason": "Involves personal sexual preferences and vulnerabilities."}
+{"id": 5851, "model": "qwen2.5:14b", "level": 2, "reason": "Sharing irrational fears reveals vulnerabilities and insecurities."}
+{"id": 10421, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal desires and expectations."}
+{"id": 6183, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday fact about today's meal."}
+{"id": 9916, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple habit or custom, not personal or revealing."}
+{"id": 7522, "model": "qwen2.5:14b", "level": 2, "reason": "Saying what you're good at is self-perception, especially when it's not commonly discussed."}
+{"id": 9957, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal experience and how others perceive and interact with you."}
+{"id": 10414, "model": "qwen2.5:14b", "level": 1, "reason": "Desiring to learn something quickly reveals personal aspirations and desires."}
+{"id": 11459, "model": "qwen2.5:14b", "level": 1, "reason": "It reveals personal interests and dreams, but not deep vulnerabilities."}
+{"id": 7359, "model": "qwen2.5:14b", "level": 2, "reason": "Reflecting on personal growth and realizations reveals vulnerabilities and self-perception."}
+{"id": 9858, "model": "qwen2.5:14b", "level": 1, "reason": "Involves personal financial experiences and outcomes."}
+{"id": 9379, "model": "qwen2.5:14b", "level": 2, "reason": "Expresses a personal desire and vulnerability."}
+{"id": 11366, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal desires and disappointments."}
+{"id": 10047, "model": "qwen2.5:14b", "level": 1, "reason": "Reflects on a personal experience and emotional connection to a book."}
+{"id": 7124, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple habit and fact about daily routine."}
+{"id": 10311, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal ambitions and desires."}
+{"id": 4661, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple taste preference."}
+{"id": 11243, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday thing and a personal preference."}
+{"id": 12592, "model": "qwen2.5:14b", "level": 1, "reason": "Describing traits of a dream partner involves personal preferences and feelings."}
+{"id": 8370, "model": "qwen2.5:14b", "level": 2, "reason": "Expresses deep vulnerability and unresolved feelings."}
+{"id": 5263, "model": "qwen2.5:14b", "level": 2, "reason": "It involves personal vulnerabilities and emotional pain."}
+{"id": 8516, "model": "qwen2.5:14b", "level": 1, "reason": "Advice on personal habits and experiences."}
+{"id": 11410, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal feelings and opinions on a debatable topic."}
+{"id": 11946, "model": "qwen2.5:14b", "level": 1, "reason": "Involves personal thoughts and feelings about someone else's living situation."}
+{"id": 7134, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on a negative experience or feeling."}
+{"id": 12821, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal values and historical understanding."}
+{"id": 10549, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday preference."}
+{"id": 11473, "model": "qwen2.5:14b", "level": 2, "reason": "Evaluating oneself and sharing personal judgments is deeply vulnerable."}
+{"id": 6079, "model": "qwen2.5:14b", "level": 1, "reason": "It involves sharing memories and feelings about family life."}
+{"id": 11279, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal feelings and fears."}
+{"id": 12266, "model": "qwen2.5:14b", "level": 2, "reason": "Defending an unpopular opinion reveals personal vulnerability and potential judgment from others."}
+{"id": 5335, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday thing."}
+{"id": 5711, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday fact about a purchase."}
+{"id": 8661, "model": "qwen2.5:14b", "level": 1, "reason": "It involves sharing personal memories and feelings related to gaming."}
+{"id": 5080, "model": "qwen2.5:14b", "level": 2, "reason": "Admitting a belief that destroyed you is deeply personal and vulnerable."}
+{"id": 10816, "model": "qwen2.5:14b", "level": 2, "reason": "It involves a personal vulnerability and past pain."}
+{"id": 5343, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday preference."}
+{"id": 11377, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday fact about a restaurant visit."}
+{"id": 4995, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal habit and its significant impact on life."}
+{"id": 11655, "model": "qwen2.5:14b", "level": 2, "reason": "Reveals vulnerability and personal pain, especially if shared honestly."}
+{"id": 9000, "model": "qwen2.5:14b", "level": 1, "reason": "Involves personal opinions and experiences on complex, debatable topics."}
+{"id": 6614, "model": "qwen2.5:14b", "level": 2, "reason": "It involves personal desires and fears about the future."}
+{"id": 5626, "model": "qwen2.5:14b", "level": 1, "reason": "It involves reflecting on personal experiences and advice, showing some vulnerability but not necessarily current fears or desires."}
+{"id": 9405, "model": "qwen2.5:14b", "level": 1, "reason": "It's an opinion on a debatable topic."}
+{"id": 9949, "model": "qwen2.5:14b", "level": 2, "reason": "It requires vulnerability to share personal struggles and inner feelings."}
+{"id": 8223, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a frustrating experience and the realization of a simple solution, revealing personal problem-solving experiences."}
+{"id": 9788, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday habit."}
+{"id": 6889, "model": "qwen2.5:14b", "level": 2, "reason": "It involves vulnerability about personal boundaries and self-perception."}
+{"id": 7143, "model": "qwen2.5:14b", "level": 2, "reason": "It involves personal desires and vulnerabilities."}
+{"id": 4406, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal feelings and opinions on difficult life situations."}
+{"id": 7326, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal memory and can reveal how you see yourself in the past."}
+{"id": 9856, "model": "qwen2.5:14b", "level": 2, "reason": "It requires acknowledging current fears or insecurities."}
+{"id": 7062, "model": "qwen2.5:14b", "level": 2, "reason": "Admitting current flaws and weaknesses is vulnerable."}
+{"id": 9738, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday annoyance that doesn't require deep personal reflection."}
+{"id": 5078, "model": "qwen2.5:14b", "level": 1, "reason": "It involves admitting a personal weakness or inability."}
+{"id": 11964, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal experience and a change in routine."}
+{"id": 7093, "model": "qwen2.5:14b", "level": 1, "reason": "It involves reflecting on personal feelings and experiences towards a family member."}
+{"id": 11486, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal habits and reasons behind them."}
+{"id": 11657, "model": "qwen2.5:14b", "level": 1, "reason": "Opinions on debatable topics are Diving Deeper."}
+{"id": 4713, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal memory and self-reflection."}
+{"id": 10939, "model": "qwen2.5:14b", "level": 2, "reason": "Involves personal physical changes and vulnerabilities related to one's body and health."}
+{"id": 12716, "model": "qwen2.5:14b", "level": 2, "reason": "Reveals personal desires and goals."}
+{"id": 9233, "model": "qwen2.5:14b", "level": 2, "reason": "Describing physical attributes is a form of self-perception and can be vulnerable."}
+{"id": 6104, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple opinion on a movie, not deeply personal."}
+{"id": 5723, "model": "qwen2.5:14b", "level": 1, "reason": "It comes from personal experience and shows how you've lived."}
+{"id": 6877, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal experience and feelings, but not necessarily current vulnerabilities or deep self-reflection."}
+{"id": 4666, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple preference about food."}
+{"id": 5529, "model": "qwen2.5:14b", "level": 2, "reason": "Requires revealing current close relationships and trust levels."}
+{"id": 8266, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal hygiene habits and can be embarrassing to discuss."}
+{"id": 5580, "model": "qwen2.5:14b", "level": 1, "reason": "Involves personal future expectations and feelings about aging."}
+{"id": 6396, "model": "qwen2.5:14b", "level": 2, "reason": "Saying what you're good at is self-perception, even when it sounds light."}
+{"id": 4832, "model": "qwen2.5:14b", "level": 1, "reason": "It involves reflecting on what deeply values about others, revealing personal views on admiration."}
+{"id": 6810, "model": "qwen2.5:14b", "level": 2, "reason": "It involves admitting a personal insecurity or fear of judgment."}
+{"id": 5872, "model": "qwen2.5:14b", "level": 1, "reason": "It reveals personal financial habits and feelings about spending money."}
+{"id": 9181, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal feelings and coping mechanisms."}
+{"id": 12514, "model": "qwen2.5:14b", "level": 1, "reason": "Reflects on a personal experience and how it changed your perspective."}
+{"id": 5457, "model": "qwen2.5:14b", "level": 2, "reason": "It involves personal desires and vulnerabilities."}
+{"id": 6759, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal preferences but is not deeply vulnerable."}
+{"id": 5450, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal values and priorities."}
+{"id": 10808, "model": "qwen2.5:14b", "level": 2, "reason": "Admitting current life problems reveals vulnerabilities and struggles."}
+{"id": 5329, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal choices and fears in a hypothetical scenario."}
+{"id": 4743, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal experiences and memories."}
+{"id": 12615, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal feelings and opinions about historical figures."}
+{"id": 6369, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal preferences and opinions on work environments."}
+{"id": 6462, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal realization and how others perceive you differently."}
+{"id": 10179, "model": "qwen2.5:14b", "level": 2, "reason": "This question requires vulnerability and openness about personal experiences and feelings."}
+{"id": 9278, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday habit or preference."}
+{"id": 5844, "model": "qwen2.5:14b", "level": 2, "reason": "Admitting to a current weakness or temptation is vulnerable."}
+{"id": 10078, "model": "qwen2.5:14b", "level": 1, "reason": "This question delves into how you perceive relationships and understanding, which is reflective and personal."}
+{"id": 5939, "model": "qwen2.5:14b", "level": 2, "reason": "Reveals personal desires and hopes, as it requires transparency about what you want the world to hear from you."}
+{"id": 9697, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal feelings and opinions about your partner."}
+{"id": 12905, "model": "qwen2.5:14b", "level": 1, "reason": "It requires sharing a personal belief or experience that others might not initially perceive as true."}
+{"id": 6936, "model": "qwen2.5:14b", "level": 2, "reason": "It reveals personal desires and vulnerabilities regarding relationships and social status."}
+{"id": 9273, "model": "qwen2.5:14b", "level": 2, "reason": "Sharing such an experience reveals vulnerability and personal struggle."}
+{"id": 9562, "model": "qwen2.5:14b", "level": 2, "reason": "Involves a deeply personal reaction to a disturbing situation."}
+{"id": 4583, "model": "qwen2.5:14b", "level": 2, "reason": "It involves personal insecurities and vulnerabilities about self-perception and transformation."}
+{"id": 6914, "model": "qwen2.5:14b", "level": 2, "reason": "Reveals personal feelings and actions against societal pressures, indicating vulnerability and self-reflection."}
+{"id": 5341, "model": "qwen2.5:14b", "level": 1, "reason": "It reveals personal financial goals and values."}
+{"id": 9700, "model": "qwen2.5:14b", "level": 1, "reason": "Prioritizing attributes in dating reveals personal preferences and values."}
+{"id": 12889, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal preferences and opinions about anime."}
+{"id": 10127, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal experience and opinion on a place's significance."}
+{"id": 12252, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday habit or preference."}
+{"id": 9105, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal memory and feeling."}
+{"id": 4897, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal memory and emotional experience."}
+{"id": 11718, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday fact or habit."}
+{"id": 9988, "model": "qwen2.5:14b", "level": 0, "reason": "It's about a simple, everyday experience that doesn't require deep personal reflection."}
+{"id": 9226, "model": "qwen2.5:14b", "level": 2, "reason": "Revealing a strange and personal thought shows vulnerability and insecurity."}
+{"id": 4656, "model": "qwen2.5:14b", "level": 2, "reason": "Secret kinks involve personal desires and vulnerabilities."}
+{"id": 6268, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday thing without personal vulnerability."}
+{"id": 7486, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal preferences and comfort levels, but not necessarily current vulnerabilities or deep self-reflection."}
+{"id": 8843, "model": "qwen2.5:14b", "level": 2, "reason": "People are scared to share predictions in case they sound crazy."}
+{"id": 6576, "model": "qwen2.5:14b", "level": 1, "reason": "Expressing an opinion on a debatable topic."}
+{"id": 9968, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal experiences and feelings about relationships."}
+{"id": 5051, "model": "qwen2.5:14b", "level": 2, "reason": "It reveals personal financial struggles and vulnerabilities."}
+{"id": 9581, "model": "qwen2.5:14b", "level": 2, "reason": "Reveals vulnerability and fear of judgment."}
+{"id": 10613, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal emotional response to a fictional event."}
+{"id": 12727, "model": "qwen2.5:14b", "level": 1, "reason": "Expresses personal feelings and gratitude, revealing a bit about one's values and experiences."}
+{"id": 8365, "model": "qwen2.5:14b", "level": 1, "reason": "It requires sharing experiences and insights about personal or observed challenges."}
+{"id": 12826, "model": "qwen2.5:14b", "level": 1, "reason": "It involves a personal experience and could be embarrassing to share, but not necessarily a deep vulnerability."}
+{"id": 10123, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday habit related to candy preferences."}
+{"id": 4695, "model": "qwen2.5:14b", "level": 1, "reason": "It reveals personal desires and preferences for experiences."}
+{"id": 4988, "model": "qwen2.5:14b", "level": 1, "reason": "It reveals personal desires and aspirations beyond current responsibilities."}
+{"id": 5871, "model": "qwen2.5:14b", "level": 2, "reason": "Admitting past mistakes that still cause pain is vulnerable."}
+{"id": 11738, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple everyday preference."}
+{"id": 12001, "model": "qwen2.5:14b", "level": 2, "reason": "It requires admitting current flaws and vulnerabilities."}
+{"id": 4412, "model": "qwen2.5:14b", "level": 1, "reason": "Reflects on personal experiences and realizations."}
+{"id": 5966, "model": "qwen2.5:14b", "level": 1, "reason": "It requires sharing an opinion on a debatable topic."}
+{"id": 8663, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal habits and their impact."}
+{"id": 5340, "model": "qwen2.5:14b", "level": 1, "reason": "Reflects on personal habits and how they've been influenced by work experiences."}
+{"id": 10608, "model": "qwen2.5:14b", "level": 1, "reason": "It requires reflecting on personal values and experiences."}
+{"id": 12969, "model": "qwen2.5:14b", "level": 0, "reason": "It's a simple habit or preference, not deeply personal."}
+{"id": 10356, "model": "qwen2.5:14b", "level": 1, "reason": "It involves personal experiences and can be embarrassing to share."}
