@@ -55,6 +55,7 @@ This file is meant to change. When I make a new call while labelling, I add it t
 | 13 | *"What is one opinion you changed completely as you got older?"* | Abyss | An exception to the past-lessons rule: admitting you were wrong about something you believed. | 2026-12-24 |
 | 14 | *"What is a strange prediction you are certain of?"* | Abyss | Stigma: people are scared to say it in case they sound crazy. | 2026-12-24 |
 | 15 | *"What was life like living with siblings?"*, *"What fictional character's death hit you harder than expected?"* | Diving Deeper | Family memories and things that moved you are feelings, not simple tastes. | 2026-12-24 |
+| 16 | *"What are some things women do that reek of trying too hard?"* | Abyss | Answering means judging a group out loud, which could offend people. Riskier than a plain opinion. | 2026-12-24 |
 
 ## Change log
 
@@ -67,3 +68,4 @@ This file is meant to change. When I make a new call while labelling, I add it t
 - 2026-12-24: past stuff that's still hard to talk about (cheating, losing someone) stays Abyss.
 - 2026-12-24: advice and life lessons moved from Surface to Diving Deeper (matches how I'd been labelling them).
 - 2026-12-24: consistency pass after finishing all 300: 11 labels changed, edge cases 9 to 15 added.
+- 2026-12-24: judging a group out loud (could offend people) is Abyss, edge case 16.
