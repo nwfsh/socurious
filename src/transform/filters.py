@@ -52,6 +52,15 @@ PLATFORM_PATTERN = r"\b(reddit\w*|subreddits?|r/\w+|redditors?|upvot\w*|downvot\
 def mentions_platform(title: str) -> bool:
     return bool(re.search(PLATFORM_PATTERN, title, re.IGNORECASE))
 
+## takes for granted something about the reader's life ("Why did you cheat?", "What made you quit?", "Why are you still
+## single?"): fine for whoever it's true for, awkward for everyone else. NOT rejected here, so the rewriter can turn them
+## into ones that ask first ("Have you ever cheated? Why?"). the api hides them until then
+## kept in sync with ASSUMES in src/api/repository/question_repo.py
+ASSUMES_PATTERN = r"^\s*(why (did|do|does|are|were|have|would) you\b|what made you\b)"
+
+def assumes_reader(title: str) -> bool:
+    return bool(re.search(ASSUMES_PATTERN, title, re.IGNORECASE))
+
 def is_ama_format(title: str) -> bool:
     """Reddit AMA posts: 'ama' as a standalone word, often with age/gender flair."""
     return bool(re.search(r'\bama\b', title.lower()))

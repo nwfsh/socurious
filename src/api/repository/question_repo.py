@@ -30,6 +30,10 @@ DECKS = {
 # questions that talk about the site they came from ("tell Reddit", "Redditors", "this app") aren't served anywhere.
 # the pipeline rejects new ones (mentions_platform in src/transform/filters.py, kept in sync), this hides the ones already in
 # the table. to bring them back: drop the "q.text !~* %s" conditions below
+# questions that take something about the reader for granted ("Why did you cheat?", "What made you quit?") are hidden
+# until the rewriter fixes them (assumes_reader in src/transform/filters.py, kept in sync). to bring them back: drop the
+# ASSUMES conditions below
+ASSUMES = r"^\s*(why (did|do|does|are|were|have|would) you|what made you)\M"
 PLATFORM = r"\m(reddit\w*|subreddits?|r/\w+|redditors?|upvot\w*|downvot\w*|lemmy\w*|lemmings?|fediverse|fedi|piefed|kbin|mbin|mastodon)\M|\mthis (app|sub|site|thread|post|community)\M|\min the comments\M"
 
 def fetch_random_question(
@@ -39,8 +43,8 @@ def fetch_random_question(
         ):
     with pool.connection() as conn:
 
-        conditions = ["q.p_general >= %s", "q.p_personal >= %s", "q.text !~* %s"]
-        params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD, PLATFORM]
+        conditions = ["q.p_general >= %s", "q.p_personal >= %s", "q.text !~* %s", "q.text !~* %s"]
+        params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD, PLATFORM, ASSUMES]
 
         if topic:
             # join %s by the number of topics written, eg: placeholders = '%s,%s'
@@ -79,12 +83,12 @@ def fetch_random_questions(
         deck: str | None = None):
     with pool.connection() as conn:
 
-        conditions = ["q.p_general >= %s", "q.p_personal >= %s", "q.text !~* %s"]
-        params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD, PLATFORM]
+        conditions = ["q.p_general >= %s", "q.p_personal >= %s", "q.text !~* %s", "q.text !~* %s"]
+        params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD, PLATFORM, ASSUMES]
         if deck:
             # a special deck replaces the main feed's filters (and ignores intimacy)
-            conditions = ["q.p_general < %s", "q.text ~* %s", "q.text !~* %s"]
-            params = [SERVE_THRESHOLD, DECKS[deck], PLATFORM]
+            conditions = ["q.p_general < %s", "q.text ~* %s", "q.text !~* %s", "q.text !~* %s"]
+            params = [SERVE_THRESHOLD, DECKS[deck], PLATFORM, ASSUMES]
             min_intimacy = max_intimacy = None
 
         if topic:
