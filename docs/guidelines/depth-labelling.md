@@ -24,11 +24,13 @@ This file is meant to change. When I make a new call while labelling, I add it t
 
 **Opinions on debatable or controversial topics are Diving Deeper**, never Surface. Surface is only simple everyday things. *"Thoughts on situationships?"*, *"Who do you respect more, someone who calls everything fake or a sane person?"*
 
-**Advice is general, so it stays low.** Sharing advice or life lessons reveals little; anyone can give it (*"What's one piece of advice that helped you?"* is Surface). It only goes deep if the question asks what you yourself want or struggle with.
+**Advice and life lessons are Diving Deeper.** They come from your own experience, so they show a bit of how you've lived (*"What is your best life advice?"*, *"What would you tell your younger self?"*). They don't reach Abyss unless the question asks what you yourself want or struggle with now.
 
 **Secret hopes and fantasies are Abyss**, even when worded playfully (*"your delulu meet-cute fantasy"*).
 
 **Self-perception is Abyss.** Questions about how you see yourself are vulnerable, even when they sound gentle: *"What is something you notice about yourself that others might not?"*
+
+**Current flaws and weaknesses are Abyss; past ones are lower.** Admitting something you struggle with *now* is scary to share (*"What everyday task do you avoid?"*, *"What keeps you from being the version of you that you want to be?"*). Past experiences are easier: they come out as lessons, "that's how I changed", so they're usually Diving Deeper. **Unless it still hurts:** past stuff that's still hard to talk about stays Abyss (*"What made you cheat on your partner?"*, *"What would you tell someone you lost?"*). Ask: have they already made peace with it?
 
 **Sexual questions go wherever they feel right.** There's too much innuendo to keep sex out, so it isn't a separate label. A light or jokey one (*"What's your go-to flirting move?"*) can be Surface or Diving Deeper; a revealing one (*"What do you wish you could tell a partner in bed but never have?"*) can be Abyss.
 
@@ -54,3 +56,6 @@ This file is meant to change. When I make a new call while labelling, I add it t
 - 2026-12-22: depth = how transparent you have to be about your own wants and desires; advice stays low.
 - 2026-12-22: Surface is only simple everyday things; opinions on debatable or controversial topics are Diving Deeper.
 - 2026-12-23: questions where the answer could change how people see you (embarrassing, even if funny) are at least Diving Deeper.
+- 2026-12-24: current flaws and weaknesses are Abyss; past experiences are lower (Diving Deeper), since they come out as lessons.
+- 2026-12-24: past stuff that's still hard to talk about (cheating, losing someone) stays Abyss.
+- 2026-12-24: advice and life lessons moved from Surface to Diving Deeper (matches how I'd been labelling them).
