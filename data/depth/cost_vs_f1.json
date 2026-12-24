@@ -1,0 +1,90 @@
+{
+  "most common level": {
+    "ms": 0,
+    "x personal": 0.0
+  },
+  "old score, new cut-offs": {
+    "ms": 14.025477167818542,
+    "x personal": 14.789215236765639
+  },
+  "embeddings -> logreg": {
+    "ms": 1.1942783972724462,
+    "x personal": 1.2593111848207332
+  },
+  "embeddings + old score -> logreg": {
+    "ms": 15.219755565090988,
+    "x personal": 16.048526421586374
+  },
+  "embeddings -> RBF SVM": {
+    "ms": 1.1942783972724462,
+    "x personal": 1.2593111848207332
+  },
+  "embeddings -> kNN": {
+    "ms": 1.1942783972724462,
+    "x personal": 1.2593111848207332
+  },
+  "mpnet -> logreg": {
+    "ms": 9.015820065044004,
+    "x personal": 9.50676414659372
+  },
+  "mpnet -> RBF SVM": {
+    "ms": 9.015820065044004,
+    "x personal": 9.50676414659372
+  },
+  "bge -> logreg": {
+    "ms": 7.93375000000807,
+    "x personal": 8.365771444413419
+  },
+  "bge -> RBF SVM": {
+    "ms": 7.93375000000807,
+    "x personal": 8.365771444413419
+  },
+  "e5-instruct -> logreg": {
+    "ms": 159.39559746238209,
+    "x personal": 168.07526549420584
+  },
+  "e5-instruct -> RBF SVM": {
+    "ms": 159.39559746238209,
+    "x personal": 168.07526549420584
+  },
+  "emotions -> logreg": {
+    "ms": 16.911229592439405,
+    "x personal": 17.832107340690698
+  },
+  "embeddings + emotions -> logreg": {
+    "ms": 18.10550798971185,
+    "x personal": 19.09141852551143
+  },
+  "mpnet + llama -> logreg": {
+    "ms": 1246.1131229317104,
+    "x personal": 1313.968499173824
+  },
+  "mpnet + llama -> RBF SVM": {
+    "ms": 1246.1131229317104,
+    "x personal": 1313.968499173824
+  },
+  "mpnet + qwen -> logreg": {
+    "ms": 2167.856692198377,
+    "x personal": 2285.9043467660645
+  },
+  "mpnet + qwen -> RBF SVM": {
+    "ms": 2167.856692198377,
+    "x personal": 2285.9043467660645
+  },
+  "mpnet + both llms -> logreg": {
+    "ms": 3404.9539950650433,
+    "x personal": 3590.3660817932946
+  },
+  "mpnet + both llms -> RBF SVM": {
+    "ms": 3404.9539950650433,
+    "x personal": 3590.3660817932946
+  },
+  "llm qwen2.5:14b": {
+    "ms": 2158.840872133333,
+    "x personal": 2276.3975826194705
+  },
+  "llm llama3.1:8b": {
+    "ms": 1237.0973028666665,
+    "x personal": 1304.4617350272304
+  }
+}

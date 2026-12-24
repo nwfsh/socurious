@@ -1,0 +1,90 @@
+{
+  "n": 292,
+  "results": {
+    "live: personal (MiniLM -> logreg)": {
+      "load s": 7.626923124989844,
+      "fit s": 0.6222163329948671,
+      "per question ms": 0.9483584452102325,
+      "params M": 22.713216,
+      "note": "fit on 500 incl. embedding them",
+      "x personal": 1.0
+    },
+    "live: directed (words -> L1 logreg)": {
+      "load s": 0.0,
+      "fit s": 1.2874069169920404,
+      "per question ms": 0.020597315048926496,
+      "params M": null,
+      "note": "fit on 597",
+      "x personal": 0.02171891351097788
+    },
+    "live: old intimacy score (roberta)": {
+      "load s": 2.135648916999344,
+      "fit s": null,
+      "per question ms": 14.025477167818542,
+      "params M": null,
+      "note": "pretrained, batched like the others",
+      "one at a time ms": 48.2491756833042,
+      "x personal": 14.789215236765639
+    },
+    "live: topic (zero-shot deberta-large)": {
+      "load s": 3.6583088749903254,
+      "fit s": null,
+      "per question ms": 3709.3439360663374,
+      "params M": 435.06381,
+      "note": "9 topics = 9 passes per question",
+      "x personal": 3911.331158382892
+    },
+    "depth: MiniLM -> SVM": {
+      "load s": 24.14188854099484,
+      "fit s": 0.01231299999926705,
+      "per question ms": 1.1942783972724462,
+      "params M": 22.713216,
+      "note": "logreg fit 0.01s, 384 dims",
+      "x personal": 1.2593111848207332
+    },
+    "depth: mpnet -> SVM": {
+      "load s": 9.741371041993261,
+      "fit s": 0.020603707991540432,
+      "per question ms": 9.015820065044004,
+      "params M": 109.486464,
+      "note": "logreg fit 0.01s, 768 dims",
+      "x personal": 9.50676414659372
+    },
+    "depth: bge -> SVM": {
+      "load s": 10.34336733300006,
+      "fit s": 0.020538875003694557,
+      "per question ms": 7.93375000000807,
+      "params M": 109.48224,
+      "note": "logreg fit 0.01s, 768 dims",
+      "x personal": 8.365771444413419
+    },
+    "depth: e5-instruct -> SVM": {
+      "load s": 13.040288415999385,
+      "fit s": 0.01874583300377708,
+      "per question ms": 159.39559746238209,
+      "params M": 559.890432,
+      "note": "logreg fit 0.01s, 1024 dims",
+      "x personal": 168.07526549420584
+    },
+    "llm: qwen2.5:14b (depth prompt)": {
+      "load s": 10.959604167,
+      "fit s": null,
+      "per question ms": 2158.840872133333,
+      "params M": null,
+      "note": "GPU. ~1729 prompt tokens read (0.3s), 27 written",
+      "x personal": 2276.3975826194705
+    },
+    "llm: llama3.1:8b (depth prompt)": {
+      "load s": 3.69879875,
+      "fit s": null,
+      "per question ms": 1237.0973028666665,
+      "params M": null,
+      "note": "GPU. ~1643 prompt tokens read (0.1s), 28 written",
+      "x personal": 1304.4617350272304
+    },
+    "emotions (GoEmotions roberta)": {
+      "per question ms": 16.911229592439405
+    }
+  },
+  "live pipeline ms": 3724.3383689944153
+}
