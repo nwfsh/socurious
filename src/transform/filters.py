@@ -9,6 +9,7 @@ from profanity_check import predict
 def extract_question(text: str) -> str | None:
     """If the title contains a question followed by non-question trailing
     text, extract just the question part. Returns None if no '?' found."""
+    text = text.replace("？", "?")  # full-width question mark (chinese / japanese keyboards) counts too
     if "?" not in text:
         return None
     
