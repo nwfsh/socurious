@@ -14,7 +14,7 @@ const LEVELS = [
   // marquee: what's inside, scrolling big (two lines) across the row's band while it's hovered
   { text: 'Surface Level', marquee: 'the stuff you\'d say to someone you just met', min: -25, max: 10, bg: '#ffffff' },
   { text: 'Diving Deeper', marquee: 'memories, lessons, feelings, how you see things', min: 10, max: 38, bg: '#e7e7e9' },
-  { text: 'Abyss', marquee: 'secrets, desires and how you really see yourself', min: 38, max: 100, bg: '#d7d7da' },
+  { text: 'Abyss', marquee: 'secrets, desires, regrets and how you really see yourself', min: 38, max: 100, bg: '#d7d7da' },
 ]
 // no level picked (the start, a deselect, or after putting the cards back): every question, plain page
 const ANY_LEVEL = { min: -25, max: 100, bg: '#ffffff' }
