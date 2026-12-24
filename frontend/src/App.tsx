@@ -325,8 +325,35 @@ function pickLevel(i: number) {
 //   swapTo(null, next, next === null ? null : d.text)
 // }
 
+// the card on top right now, for the copy button
+const [current, setCurrent] = useState<string | null>(null)
 function onShow(q: string) {
   seen.current.add(q)
+  setCurrent(q)
+}
+
+// copy the card on top. the clipboard api needs https (or localhost), so older phones / plain http fall back to
+// selecting a hidden textarea. shows "copied" for a bit
+const [copied, setCopied] = useState(false)
+const copiedTimer = useRef(0)
+async function copyQuestion() {
+  if (!current) return
+  try {
+    await navigator.clipboard.writeText(current)
+  } catch {
+    const t = document.createElement('textarea')
+    t.value = current
+    t.setAttribute('readonly', '')
+    t.style.position = 'fixed'
+    t.style.opacity = '0'
+    document.body.appendChild(t)
+    t.select()
+    document.execCommand('copy')
+    t.remove()
+  }
+  setCopied(true)
+  clearTimeout(copiedTimer.current)
+  copiedTimer.current = window.setTimeout(() => setCopied(false), 1500)
 }
 
 // "end session": the cards go back and the box slides down; in the empty space, how many questions you went through,
@@ -452,7 +479,7 @@ useEffect(() => {
 
 const box = (side?: ReactNode, beside?: ReactNode) => (
     <div className="relative w-full h-full">
-        {texts.length > 0 && <CardBox questions={texts} mobile={!isWide} side={side} beside={beside} onOpenChange={onOpened} onOpeningChange={onOpening} onDeckEnd={() => loadQuestions()} onShow={onShow} onProgress={onProgress} closeRef={closeBox} swapRef={swapBox} showTitle={showControls} cover={boxTitle === null ? undefined : { title: boxTitle, sub: 'SoCurious', grey: true, sizeWith: COVER_TITLES }} />}
+        {texts.length > 0 && <CardBox questions={texts} mobile={!isWide} side={side} beside={beside} onOpenChange={onOpened} onOpeningChange={onOpening} onDeckEnd={() => loadQuestions()} onShow={onShow} onProgress={onProgress} onCopy={copyQuestion} copied={copied} closeRef={closeBox} swapRef={swapBox} showTitle={showControls} cover={boxTitle === null ? undefined : { title: boxTitle, sub: 'SoCurious', grey: true, sizeWith: COVER_TITLES }} />}
         {texts.length === 0 && (
             <div className="absolute inset-0 flex items-center justify-center px-6">
                 <LoadingButton failed={!loading && (error || rateLimited)} rateLimited={rateLimited} onRetry={() => loadQuestions()} />
@@ -628,6 +655,12 @@ const controls = (withTurn = true) => (
             <button onClick={endSession} className="text-zinc-500 underline underline-offset-4 hover:text-zinc-700">
                 end session
             </button>
+            {/* copy question, moved onto the card's bottom right (2026-12-24, see onCopy in CardBox). to bring it back
+                here, uncomment this
+            <button onClick={copyQuestion} disabled={!current} aria-live="polite" className="text-zinc-500 underline underline-offset-4 hover:text-zinc-700 disabled:opacity-50">
+                {copied ? 'copied' : 'copy question'}
+            </button>
+            */}
         </div>
         </div>
 
