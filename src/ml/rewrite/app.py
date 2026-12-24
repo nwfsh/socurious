@@ -51,8 +51,10 @@ if reviewed:
     agree = sum(r["agrees"] for r in reviewed)
     st.sidebar.markdown(f"**model agreed with u** {agree}/{len(reviewed)} ({agree / len(reviewed):.0%})")
     st.sidebar.markdown("**ur calls**  \n" + "  \n".join(f"{k}: {v}" for k, v in Counter(r["decision"] for r in reviewed).items()))
-st.sidebar.caption("keep: assumes nothing about the reader · rewrite: assumes their gender or who they're into, "
-                   "but a neutral version asks the same thing · drop: only makes sense for one gender or body")
+st.sidebar.caption("gender ones: keep = assumes nothing about the reader · rewrite = assumes their gender or who they're into, "
+                   "but a neutral version asks the same thing · drop = only makes sense for one gender or body")
+st.sidebar.caption("'assumes' ones: keep = almost anyone can answer · rewrite = ask first (\"Have you ever ...? Why?\") · "
+                   "drop = only makes sense for very few people")
 
 if not suggestions:
     st.warning("no suggestions yet, run `python3 -m src.ml.rewrite.suggest` first")
@@ -66,6 +68,8 @@ if not todo:
 
 s = todo[0]
 st.markdown(f"### {s['text']}")
+if s.get("kind") == "assumes":
+    st.caption("takes the reader's life for granted")
 st.markdown(f"model says **{s['decision']}**" + (f": *{s['rewrite']}*" if s["rewrite"] else ""))
 st.caption(s["reason"])
 

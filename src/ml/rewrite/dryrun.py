@@ -19,7 +19,7 @@ import requests
 from dotenv import load_dotenv
 
 from src.ml.common import ROOT, read_jsonl, write_jsonl
-from src.transform.filters import PERSONAL_THRESHOLD, SERVE_THRESHOLD
+from src.transform.filters import PERSONAL_THRESHOLD, SERVE_THRESHOLD, assumes_reader
 
 load_dotenv(ROOT / ".env")
 
@@ -73,11 +73,19 @@ Question: """
 
 
 def candidates():
-    """served questions with a gender or orientation word, or a body / experience word that implies one"""
+    """served questions with a gender or orientation word, or a body / experience word that implies one (kind "gender"),
+    and ones that take something about the reader for granted, like "Why did you cheat?" (kind "assumes", asked with
+    ASSUME_PROMPT). a question that's both goes as "assumes", since that's what makes it unanswerable for most people"""
     with psycopg.connect(os.getenv("DATABASE_URL")) as conn:
         rows = conn.execute("SELECT id, text FROM questions WHERE p_general >= %s AND p_personal >= %s",
                             (SERVE_THRESHOLD, PERSONAL_THRESHOLD)).fetchall()
-    return [{"id": qid, "text": text} for qid, text in rows if GENDER_WORDS.search(text) or BODY_WORDS.search(text)]
+    out = []
+    for qid, text in rows:
+        if assumes_reader(text):
+            out.append({"id": qid, "text": text, "kind": "assumes"})
+        elif GENDER_WORDS.search(text) or BODY_WORDS.search(text):
+            out.append({"id": qid, "text": text, "kind": "gender"})
+    return out
 
 
 def pick(cands, n):
@@ -89,10 +97,36 @@ def pick(cands, n):
     return rnd.sample(sexual, k) + rnd.sample(other, n - k)
 
 
-def decide(text, model):
+## questions that take the reader's life for granted (2026-12-24). examples are written fresh, none from the deck
+ASSUME_PROMPT_VERSION = "assumes-v1"
+ASSUME_PROMPT = """You edit conversation questions for a card game that friends, family and couples play.
+
+This question takes something about the READER's life for granted: that they did something, something happened to them, or they believe or feel something. That works for whoever it's true for, and is awkward or hurtful for everyone else.
+
+Answer with one of:
+- rewrite: ask whether it's true first, then keep the same question, topic and tone. Change as little as possible. Use forms like "Have you ever ...? Why?" or "If you've ever ..., what made you ...?"
+- keep: almost everyone can answer it honestly as it is.
+- drop: it only makes sense for very few people, or any version that asks first becomes a different or awkward question.
+- unsure: you can't tell.
+
+Examples:
+"Why did you quit your last job?" -> rewrite: "Have you ever quit a job? Why?"
+"What made you move to a new city?" -> rewrite: "If you've ever moved to a new city, what made you do it?"
+"Why are you still living with your parents?" -> rewrite: "If you live with your parents, why?"
+"Why did you lie to your best friend?" -> rewrite: "Have you ever lied to your best friend? Why?"
+"Why do you like the music you like?" -> keep (everyone likes some music)
+"What made you smile today?" -> keep (anyone can answer)
+"Why did you set your neighbour's car on fire?" -> drop (almost no one can answer)
+
+Reply with JSON only: {"decision": "keep|rewrite|drop|unsure", "rewrite": "<the new question, only if rewrite, else empty>", "reason": "<one short sentence>"}
+
+Question: """
+
+
+def decide(text, model, prompt=PROMPT):
     res = requests.post(OLLAMA_URL, json={
         "model": model, "stream": False, "format": "json", "options": {"temperature": 0},
-        "messages": [{"role": "user", "content": PROMPT + text}],
+        "messages": [{"role": "user", "content": prompt + text}],
     }, timeout=120)
     res.raise_for_status()
     content = res.json()["message"]["content"]
