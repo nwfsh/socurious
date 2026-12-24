@@ -6,9 +6,9 @@ import FlowingMenu from './components/FlowingMenu'
 
 const MAROON = '#53131E'
 
-// intimacy levels instead of a slider, on the pretrained intimacy score (stored x100 like the old slider)
-// quick fix 2026-12-22: uneven, so Abyss is only the top ~15% (above 0.38) instead of a third. the score rewards
-// sex/partner words over real vulnerability, so these levels get replaced by our own depth labels later
+// intimacy levels: our own depth model now (ADR 016, 2026-12-24), the api's ?depth= (0 / 1 / 2, the level's index).
+// min / max are the old cut-offs on the pretrained intimacy score (x100 like the old slider), not used anymore.
+// to go back to them: swap the depth line in fetchDeck for the commented min_intimacy / max_intimacy one
 // bg: the page gets a little darker (neutral grey) the deeper the level. surface stays white like the start
 const LEVELS = [
   // marquee: what's inside, scrolling big (two lines) across the row's band while it's hovered
@@ -489,13 +489,14 @@ async function fetchSlowBurn(): Promise<Question[] | null> {
 // a deck for this level or special deck, or null (rate limited / server error, flags set for the page)
 async function fetchDeck(lvl: number | null, dk: string | null): Promise<Question[] | null> {
   if (dk === 'slow') return fetchSlowBurn()
-  const { min, max } = levelOf(lvl)
+  // const { min, max } = levelOf(lvl)  // old pretrained-score levels, see LEVELS
   setLoading(true)
   setRateLimited(false)
   setError(false)
   const p = new URLSearchParams(dk
     ? { limit: '16', deck: dk }
-    : { limit: '16', min_intimacy: (min / 100).toFixed(2), max_intimacy: (max / 100).toFixed(2) })
+    : lvl === null ? { limit: '16' } : { limit: '16', depth: String(lvl) })
+    // : { limit: '16', min_intimacy: (min / 100).toFixed(2), max_intimacy: (max / 100).toFixed(2) })
   try {
     const res = await fetch(`${import.meta.env.VITE_API_URL}/questions/random/batch?${p}`)
     if (res.status === 429) setRateLimited(true)

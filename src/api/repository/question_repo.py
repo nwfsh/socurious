@@ -40,6 +40,7 @@ def fetch_random_question(
         topic: list[str] | None = None,
         min_intimacy: float | None = None,
         max_intimacy: float | None = None,
+        depth: int | None = None,
         ):
     with pool.connection() as conn:
 
@@ -62,6 +63,12 @@ def fetch_random_question(
             conditions.append("q.intimacy_score <= %s")
             params.append(max_intimacy)
 
+        # our own intimacy levels (ADR 016, migration 012): 0 Surface Level, 1 Diving Deeper, 2 Abyss. the site uses this
+        # now; min / max_intimacy (the old pretrained score) still work for older clients
+        if depth is not None:
+            conditions.append("q.depth = %s")
+            params.append(depth)
+
         # categories only joined when filtering by topic, so questions without a category still show up
         topic_join = "JOIN question_category qc ON q.id = qc.question_id JOIN categories c ON qc.category_id = c.id" if topic else ""
         row = conn.execute(f"""
@@ -80,7 +87,8 @@ def fetch_random_questions(
         min_intimacy: float | None = None,
         max_intimacy: float | None = None,
         limit: int = 12,
-        deck: str | None = None):
+        deck: str | None = None,
+        depth: int | None = None):
     with pool.connection() as conn:
 
         conditions = ["q.p_general >= %s", "q.p_personal >= %s", "q.text !~* %s", "q.text !~* %s", "q.hidden_at IS NULL"]
@@ -89,7 +97,7 @@ def fetch_random_questions(
             # a special deck replaces the main feed's filters (and ignores intimacy)
             conditions = ["q.p_general < %s", "q.text ~* %s", "q.text !~* %s", "q.text !~* %s", "q.hidden_at IS NULL"]
             params = [SERVE_THRESHOLD, DECKS[deck], PLATFORM, ASSUMES]
-            min_intimacy = max_intimacy = None
+            min_intimacy = max_intimacy = depth = None
 
         if topic:
             placeholders = ','.join(['%s'] * len(topic))
@@ -103,6 +111,12 @@ def fetch_random_questions(
         if max_intimacy is not None:
             conditions.append("q.intimacy_score <= %s")
             params.append(max_intimacy)
+
+        # our own intimacy levels (ADR 016, migration 012): 0 Surface Level, 1 Diving Deeper, 2 Abyss. the site uses this
+        # now; min / max_intimacy (the old pretrained score) still work for older clients
+        if depth is not None:
+            conditions.append("q.depth = %s")
+            params.append(depth)
 
         topic_join = "JOIN question_category qc ON q.id = qc.question_id JOIN categories c ON qc.category_id = c.id" if topic else ""
         rows = conn.execute(f"""

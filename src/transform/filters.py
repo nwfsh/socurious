@@ -138,6 +138,20 @@ def personal_classify(question: str) -> float:
     return float(_personal_model.predict_proba([question])[0][list(_personal_model.classes_).index(True)])
 
 
+## the depth model (ADR 016): our own intimacy level, 0 Surface Level, 1 Diving Deeper, 2 Abyss. NOT a reject, just stored
+## so the site's levels can filter on it
+_depth_model = None
+
+
+def depth_classify(question: str) -> int:
+    """0 / 1 / 2 for an already cleaned question"""
+    global _depth_model
+    from src.ml.depth.model import levels, load_or_train
+    if _depth_model is None:
+        _depth_model = load_or_train()
+    return int(levels(_depth_model, [question])[0])
+
+
 ## takes an already cleaned question from format_reject, not a raw title
 ## reasons keep the label so the rewriter can find the fixable ones later:
 ##   directed_fixable / directed_unsalvageable, or directed_unsure = leans general but under 80% sure

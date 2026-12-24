@@ -3,7 +3,7 @@ import psycopg
 import numpy as np
 from collections import Counter
 from dotenv import load_dotenv
-from src.transform.filters import should_reject, directed_classify, personal_classify
+from src.transform.filters import should_reject, directed_classify, personal_classify, depth_classify
 from src.transform.classify import classify_intimacy
 from sentence_transformers import SentenceTransformer, util
 
@@ -63,10 +63,11 @@ def load_clean_questions():
             ## if not similiar, now u can insert ! with the directed + personal classifiers' calls, so the api can filter on them
             directed_label, p_general = directed_classify(cleaned_question)
             p_personal = personal_classify(cleaned_question)
+            depth = depth_classify(cleaned_question)  # our own intimacy level (ADR 016), what the site's levels use
             result = conn.execute(
-                """INSERT INTO questions (raw_question_id, text, intimacy_score, directed_label, p_general, p_personal)
-                   VALUES (%s, %s, %s, %s, %s, %s) RETURNING id""",
-                (raw_id, cleaned_question, intimacy, directed_label, round(p_general, 3), round(p_personal, 3))
+                """INSERT INTO questions (raw_question_id, text, intimacy_score, directed_label, p_general, p_personal, depth)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id""",
+                (raw_id, cleaned_question, intimacy, directed_label, round(p_general, 3), round(p_personal, 3), depth)
             )
             question_id = result.fetchone()[0]
 

@@ -18,9 +18,9 @@ def random_question(
         topic: List[str] | None = Query(None, max_length=20),
         min_intimacy: float | None = Query(None, ge=-0.25, le=1.0),
         max_intimacy: float | None = Query(None, ge=-0.25, le=1.0),
-
+        depth: int | None = Query(None, ge=0, le=2),  # 0 Surface Level, 1 Diving Deeper, 2 Abyss (ADR 016)
         ):
-    return get_random_question(topic=topic, min_intimacy=min_intimacy, max_intimacy=max_intimacy)
+    return get_random_question(topic=topic, min_intimacy=min_intimacy, max_intimacy=max_intimacy, depth=depth)
 
 @router.get("/random/batch")
 @limiter.limit(RATE_LIMIT)
@@ -31,8 +31,9 @@ def random_questions(
         max_intimacy: float | None = Query(None, ge=-0.25, le=1.0),
         limit: int = Query(12, ge=1, le=50),
         deck: Literal["girls", "guys"] | None = None,  # special decks, see DECKS in question_repo
+        depth: int | None = Query(None, ge=0, le=2),  # 0 Surface Level, 1 Diving Deeper, 2 Abyss (ADR 016)
         ):
-    return get_random_questions(topic=topic, min_intimacy=min_intimacy, max_intimacy=max_intimacy, limit=limit, deck=deck)
+    return get_random_questions(topic=topic, min_intimacy=min_intimacy, max_intimacy=max_intimacy, limit=limit, deck=deck, depth=depth)
 
 
 # admin hide button: only works with the right X-Admin-Key header. ADMIN_KEY lives in the api's env only (never the
