@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-24",
+  "n": 58,
+  "results": {
+    "mpnet -> SVM, Abyss needs 50%": {
+      "surface kept": 0.8260869565217391,
+      "deeper kept": 0.8,
+      "abyss found": 9,
+      "far misses": 2,
+      "accuracy": 0.7241379310344828,
+      "macro F1": 0.7207256235827663,
+      "confusion": [
+        [
+          19,
+          4,
+          0
+        ],
+        [
+          5,
+          14,
+          1
+        ],
+        [
+          2,
+          4,
+          9
+        ]
+      ]
+    },
+    "old score, live cut-offs": {
+      "surface kept": 0.43478260869565216,
+      "deeper kept": 0.9714285714285714,
+      "abyss found": 4,
+      "far misses": 0,
+      "accuracy": 0.5,
+      "macro F1": 0.4815119857817851,
+      "confusion": [
+        [
+          10,
+          13,
+          0
+        ],
+        [
+          1,
+          15,
+          4
+        ],
+        [
+          0,
+          11,
+          4
+        ]
+      ]
+    }
+  }
+}
