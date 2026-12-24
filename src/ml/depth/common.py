@@ -4,7 +4,7 @@
 from src.ml.common import ROOT
 
 DATA_DIR = ROOT / "data" / "depth"
-POOL_PATH = DATA_DIR / "pool.jsonl"      # random served questions, picked by sample.py
+POOL_PATH = DATA_DIR / "pool.jsonl"      # random served questions, picked by sample.py. split "test" = locked away, rest train
 LABELS_PATH = DATA_DIR / "labels.jsonl"  # ur labels: 0 surface, 1 diving deeper, 2 abyss
 # level None + bad: true = a broken/weird question, never used for training (drop rows where level is None)
 
