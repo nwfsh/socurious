@@ -1,7 +1,7 @@
 import psycopg
 import os
 from dotenv import load_dotenv
-from src.transform.classify import classify_topic, classify_intimacy
+from src.transform.classify import classify_intimacy  # classify_topic is off (see classify.py), topic left out below
 
 load_dotenv()
 
@@ -19,7 +19,7 @@ def review_classifications(limit: int = 20):
 
     results = []
     for (text,) in rows:
-        topic, topic_score = classify_topic(text)
+        topic, topic_score = "-", 0.0  # was classify_topic(text), off for now
         intimacy = classify_intimacy(text)
         results.append((text, topic, topic_score, intimacy))
 

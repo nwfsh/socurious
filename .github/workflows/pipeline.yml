@@ -42,8 +42,10 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python3 -m src.transform.load_clean
 
-      - name: Run classify
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: python3 -m src.transform.classify
+      # topic step off (2026-12-24): the zero-shot topic model was ~99% of the pipeline's time and the site no longer
+      # filters by topic. to bring it back, uncomment this and the topic code in src/transform/classify.py
+      # - name: Run classify
+      #   env:
+      #     DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      #     HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      #   run: python3 -m src.transform.classify
