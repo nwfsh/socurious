@@ -26,6 +26,7 @@ const CSS = `
 .cardbox footer button:focus-visible{outline:1px solid #4a181d;outline-offset:4px;border-radius:4px}
 .cardbox footer button[hidden]{display:none}
 .cardbox .copy{cursor:pointer}.cardbox .copy text{fill:#a1a1aa;font-family:Cantarell,sans-serif;text-anchor:end;text-decoration:underline;transition:fill .2s ease}.cardbox .copy:hover text{fill:#4a181d}
+.cardbox .hide{cursor:pointer}.cardbox .hide path{stroke:#a1a1aa;stroke-width:1.4;stroke-linecap:round;fill:none;transition:stroke .2s ease}.cardbox .hide:hover path{stroke:#4a181d}
 .cardbox .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 `
 
@@ -55,9 +56,11 @@ type Props = {
   mobile?: boolean
   onCopy?: (question: string) => void // the "copy" link in the top card's bottom right was clicked
   copied?: boolean // show "copied" on that link for a bit (the page times it)
+  onHide?: (question: string) => void // the admin "x" in the top card's top right was clicked (then it flips to the next card)
+  canHide?: boolean // show that "x" (only in the admin's browser)
 }
 
-export default function CardBox({ questions, mobile = false, onOpenChange, onOpeningChange, onDeckEnd, onShow, onProgress, closeRef, swapRef, showTitle = false, cover, side, beside, onCopy, copied = false }: Props) {
+export default function CardBox({ questions, mobile = false, onOpenChange, onOpeningChange, onDeckEnd, onShow, onProgress, closeRef, swapRef, showTitle = false, cover, side, beside, onCopy, copied = false, onHide, canHide = false }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const wasOpen = useRef(false)
   const report = useRef(onOpenChange)
@@ -74,8 +77,12 @@ export default function CardBox({ questions, mobile = false, onOpenChange, onOpe
   reportCopy.current = onCopy
   const copiedNow = useRef(copied)
   copiedNow.current = copied
+  const reportHide = useRef(onHide)
+  reportHide.current = onHide
+  const canHideNow = useRef(canHide)
+  canHideNow.current = canHide
   // the running deck's controls, and whether the next deck should open itself (mid-swap)
-  const deck = useRef<{ slideOut: (done: () => void, slow?: boolean) => void, enter: (open: boolean, done?: () => void) => void, setTitle: (v: boolean) => void, setCopied: (v: boolean) => void } | null>(null)
+  const deck = useRef<{ slideOut: (done: () => void, slow?: boolean) => void, enter: (open: boolean, done?: () => void) => void, setTitle: (v: boolean) => void, setCopied: (v: boolean) => void, setCanHide: (v: boolean) => void } | null>(null)
   const titleOn = useRef(showTitle)
   titleOn.current = showTitle
   const coverNow = useRef(cover)
@@ -91,11 +98,11 @@ export default function CardBox({ questions, mobile = false, onOpenChange, onOpe
   useEffect(() => {
     // a new deck (shuffle / finished deck) keeps the box open if it already was; mid-swap it slides up instead.
     // pending is only cleared once the slide is done, so react's dev double mount can't eat it
-    const api = {} as { slideOut: (done: () => void, slow?: boolean) => void, enter: (open: boolean, done?: () => void) => void, setTitle: (v: boolean) => void, setCopied: (v: boolean) => void }
+    const api = {} as { slideOut: (done: () => void, slow?: boolean) => void, enter: (open: boolean, done?: () => void) => void, setTitle: (v: boolean) => void, setCopied: (v: boolean) => void, setCanHide: (v: boolean) => void }
     const stop = mount(root.current, questions, wasOpen.current && !pending.current, open => {
       wasOpen.current = open
       report.current?.(open)
-    }, opening => reportOpening.current?.(opening), () => reportEnd.current?.(), closeRef, api, coverNow.current, titleOn.current, q => reportShow.current?.(q), (n, total) => reportProgress.current?.(n, total), mobile, q => reportCopy.current?.(q), copiedNow.current)
+    }, opening => reportOpening.current?.(opening), () => reportEnd.current?.(), closeRef, api, coverNow.current, titleOn.current, q => reportShow.current?.(q), (n, total) => reportProgress.current?.(n, total), mobile, q => reportCopy.current?.(q), copiedNow.current, q => reportHide.current?.(q), canHideNow.current)
     deck.current = api
     const p = pending.current
     if (p) api.enter(p.open, () => { pending.current = null })
@@ -104,6 +111,7 @@ export default function CardBox({ questions, mobile = false, onOpenChange, onOpe
 
   useEffect(() => { deck.current?.setTitle(showTitle) }, [showTitle])
   useEffect(() => { deck.current?.setCopied(copied) }, [copied])
+  useEffect(() => { deck.current?.setCanHide(canHide) }, [canHide])
 
   return (
     <div ref={root} className="cardbox">
@@ -120,7 +128,7 @@ export default function CardBox({ questions, mobile = false, onOpenChange, onOpe
   )
 }
 
-function mount(rootEl, QUESTIONS, startOpen, onOpen, onOpening, onDeckEnd, closeRef, api, cover, title0, onShow, onProgress, mobile, onCopy, copied0) {
+function mount(rootEl, QUESTIONS, startOpen, onOpen, onOpening, onDeckEnd, closeRef, api, cover, title0, onShow, onProgress, mobile, onCopy, copied0, onHide, canHide0) {
 // ---------- Edit these ----------
 const TITLE='SoCurious';
 const INK='#4a181d',LINE=.6;             // line colour and thickness (reference: 1.1)
@@ -185,6 +193,7 @@ svg.insertBefore(print,stage);print.style.opacity=title0?'1':'0';
 requestAnimationFrame(()=>requestAnimationFrame(()=>{print.style.transition='opacity .5s ease'}));
 api.setTitle=v=>{print.style.opacity=v?'1':'0'};
 api.setCopied=v=>{for(const c of cards)c.ct.textContent=v?'copied':'copy'};
+let canHide=canHide0;api.setCanHide=v=>{canHide=v;tell()};
 
 const cards=QUESTIONS.map((q,i)=>{const g=el('g',{},stage);
  rect(g,W,H,9,{...fine,fill:'#fff'});rect(g,W-7,H-7,6,{...fine,fill:'none'});
@@ -192,7 +201,11 @@ const cards=QUESTIONS.map((q,i)=>{const g=el('g',{},stage);
  const cp=el('g',{class:'copy'},g);el('rect',{x:W/2-60,y:H/2-32,width:52,height:26,fill:'transparent'},cp);
  const ct=el('text',{x:W/2-15,y:H/2-15,'font-size':10},cp);ct.textContent=copied0?'copied':'copy';
  cp.addEventListener('click',()=>{if(ready()&&order[0].g===g)onCopy(q)});
- return {q,i,g,cp,ct,slot:i,dx:0,fly:0,tilt:i?(i%2?1:-1)*(1.6+rnd()*2.4):-2}});
+ // admin "x" in the top right corner (only on the top card, and only with canHide): hides the question, then flips on
+ const hx=el('g',{class:'hide'},g);el('rect',{x:W/2-34,y:-H/2+6,width:28,height:28,fill:'transparent'},hx);
+ el('path',{d:`M${W/2-25} ${-H/2+15}l10 10M${W/2-15} ${-H/2+15}l-10 10`},hx);
+ hx.addEventListener('click',()=>{if(ready()&&order[0].g===g){onHide(q);next()}});
+ return {q,i,g,cp,ct,hx,slot:i,dx:0,fly:0,tilt:i?(i%2?1:-1)*(1.6+rnd()*2.4):-2}});
 let order=[...cards];
 // the cover's title fits the cover; the page wordmark (stamp) runs the full height of the settled cards,
 // top to bottom, like the tagline's block beside them
@@ -261,7 +274,7 @@ let wasOpen=null;
 function tell(){const o=opened(),c=order[0];
  $('say').textContent=o?c.q:'Box closed';
  svg.setAttribute('aria-label',o?'Question: '+c.q:'A closed box of question cards');
- for(const k of cards){k.g.setAttribute('class',o&&k===c?'top':'');k.cp.style.display=o&&k===c?'':'none'}lid.g.setAttribute('class','tap');tray.g.setAttribute('class','tap');
+ for(const k of cards){k.g.setAttribute('class',o&&k===c?'top':'');k.cp.style.display=o&&k===c?'':'none';k.hx.style.display=canHide&&o&&k===c?'':'none'}lid.g.setAttribute('class','tap');tray.g.setAttribute('class','tap');
  // report "open" once the cards are out and settled, "closed" as soon as they start going back
  const shown=o&&t>=T.end;if(shown!==wasOpen&&(shown||!o)){wasOpen=shown;onOpen(shown)}
  if(shown&&c.q!==lastShown){lastShown=c.q;onShow(c.q)}}
@@ -295,7 +308,7 @@ function next(d=-1){if(!ready())return;const c=order[0];if(calm.matches)done(c);
 function prev(){if(!ready())return;seen=Math.max(0,seen-1);onProgress(seen,N);const c=order.pop();order.unshift(c);c.slot=0;if(!calm.matches)c.dx=-270;tell()}
 
 let hold=null;
-const down=e=>{if(!e.isPrimary||e.target.closest('.copy'))return;const c=ready()&&order[0].g.contains(e.target)?order[0]:null,b=lid.g.contains(e.target)||tray.g.contains(e.target);if(!c&&!b)return;
+const down=e=>{if(!e.isPrimary||e.target.closest('.copy,.hide'))return;const c=ready()&&order[0].g.contains(e.target)?order[0]:null,b=lid.g.contains(e.target)||tray.g.contains(e.target);if(!c&&!b)return;
  hold={x:e.clientX,y:e.clientY,c,far:0};svg.setPointerCapture(e.pointerId);if(c)c.g.classList.add('held')};
 const moved=e=>{if(!hold)return;hold.far=Math.max(hold.far,Math.hypot(e.clientX-hold.x,e.clientY-hold.y));if(hold.c)hold.c.dx=(e.clientX-hold.x)*unit};
 const drop=e=>{if(!hold)return;const h=hold;hold=null;if(h.c)h.c.g.classList.remove('held');if(e.type==='pointercancel')return;

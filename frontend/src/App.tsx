@@ -413,12 +413,20 @@ async function setHidden(id: number, hide: boolean) {
   if (!res?.ok) { setAdminNote("couldn't reach the api"); return false }
   return true
 }
-async function hideCurrent() {
-  const q = questions.find(x => x.text === current)
+// the admin "x" on the top card (CardBox onHide): hides that question, the card flips on by itself
+async function hideText(text: string) {
+  const q = questions.find(x => x.text === text)
   if (!q || !(await setHidden(q.id, true))) return
   setLastHidden({ id: q.id, text: q.text })
   setAdminNote('hidden for good')
 }
+// for the commented-out "hide this question" link below (the card's "x" does this now)
+// async function hideCurrent() {
+//   const q = questions.find(x => x.text === current)
+//   if (!q || !(await setHidden(q.id, true))) return
+//   setLastHidden({ id: q.id, text: q.text })
+//   setAdminNote('hidden for good')
+// }
 async function undoHide() {
   if (!lastHidden || !(await setHidden(lastHidden.id, false))) return
   setAdminNote('back in the deck')
@@ -549,7 +557,7 @@ useEffect(() => {
 
 const box = (side?: ReactNode, beside?: ReactNode) => (
     <div className="relative w-full h-full">
-        {texts.length > 0 && <CardBox questions={texts} mobile={!isWide} side={side} beside={beside} onOpenChange={onOpened} onOpeningChange={onOpening} onDeckEnd={() => loadQuestions()} onShow={onShow} onProgress={onProgress} onCopy={copyQuestion} copied={copied} closeRef={closeBox} swapRef={swapBox} showTitle={showControls} cover={boxTitle === null ? undefined : { title: boxTitle, sub: 'SoCurious', grey: true, sizeWith: COVER_TITLES }} />}
+        {texts.length > 0 && <CardBox questions={texts} mobile={!isWide} side={side} beside={beside} onOpenChange={onOpened} onOpeningChange={onOpening} onDeckEnd={() => loadQuestions()} onShow={onShow} onProgress={onProgress} onCopy={copyQuestion} copied={copied} onHide={hideText} canHide={!!adminKey} closeRef={closeBox} swapRef={swapBox} showTitle={showControls} cover={boxTitle === null ? undefined : { title: boxTitle, sub: 'SoCurious', grey: true, sizeWith: COVER_TITLES }} />}
         {texts.length === 0 && (
             <div className="absolute inset-0 flex items-center justify-center px-6">
                 <LoadingButton failed={!loading && (error || rateLimited)} rateLimited={rateLimited} onRetry={() => loadQuestions()} />
@@ -763,9 +771,11 @@ return (
             </button>
             {adminKey && adminOpen && (
                 <>
+                    {/* "hide this question" link, replaced by the "x" on the card (2026-12-25). to bring it back, uncomment
                     <button onClick={hideCurrent} disabled={!current || lastHidden?.text === current} className="underline underline-offset-4 hover:text-zinc-800 disabled:opacity-40" style={{ color: MAROON }}>
                         hide this question
                     </button>
+                    */}
                     {lastHidden && <button onClick={undoHide} className="underline underline-offset-4 hover:text-zinc-800">undo</button>}
                     <button onClick={forgetKey} className="underline underline-offset-4 hover:text-zinc-800">forget key</button>
                 </>
