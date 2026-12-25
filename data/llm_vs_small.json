@@ -1,0 +1,56 @@
+{
+  "directed": {
+    "small model (shipped)": {
+      "accuracy": 0.8466666666666667,
+      "macro F1": 0.625628172996594,
+      "served precision": 0.8934426229508197,
+      "good kept": 0.923728813559322,
+      "note": "serving at P(general) >= 0.8, like the site"
+    },
+    "llm llama3.1:8b": {
+      "accuracy": 0.4,
+      "macro F1": 0.39567764667322186,
+      "served precision": 0.9761904761904762,
+      "good kept": 0.3474576271186441,
+      "accuracy, not quoted": 0.4,
+      "quoted": 0,
+      "unparsed": 1
+    },
+    "llm qwen2.5:14b": {
+      "accuracy": 0.8,
+      "macro F1": 0.6195540648105972,
+      "served precision": 0.9363636363636364,
+      "good kept": 0.8728813559322034,
+      "accuracy, not quoted": 0.8,
+      "quoted": 0,
+      "unparsed": 0
+    }
+  },
+  "personal": {
+    "small model (shipped)": {
+      "accuracy": 0.8853333333333334,
+      "macro F1": 0.8848810319445546,
+      "served precision": 0.9410780592543139,
+      "good kept": 0.675141242937853,
+      "note": "serving at P(personal) >= 0.7, like the site"
+    },
+    "llm llama3.1:8b": {
+      "accuracy": 0.862,
+      "macro F1": 0.8613962420302839,
+      "served precision": 0.8614718614718615,
+      "good kept": 0.8432203389830508,
+      "accuracy, not quoted": 0.8668032786885246,
+      "quoted": 12,
+      "unparsed": 51
+    },
+    "llm qwen2.5:14b": {
+      "accuracy": 0.894,
+      "macro F1": 0.8939792199271057,
+      "served precision": 0.8560311284046692,
+      "good kept": 0.9322033898305084,
+      "accuracy, not quoted": 0.8913934426229508,
+      "quoted": 12,
+      "unparsed": 0
+    }
+  }
+}
