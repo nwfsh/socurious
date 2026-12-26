@@ -1,0 +1,11 @@
+// cloudflare workers config (2026-12-26, moved off vercel): serves the built site (dist, from `npm run build`) as static
+// files. single-page-application: any path that isn't a file gets index.html, so the app handles it
+// VITE_API_URL has to be set as a BUILD variable in cloudflare (it's baked into the js at build time)
+{
+  "name": "socurious",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

@@ -1,6 +1,6 @@
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Analytics } from '@vercel/analytics/react'
+// import { Analytics } from '@vercel/analytics/react'  // vercel analytics, off since moving to cloudflare (2026-12-26)
 import './index.css'
 import App from './App.tsx'
 import OldApp from './OldApp.tsx'
@@ -36,6 +36,6 @@ function Root() {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Root />
-    <Analytics />
+    {/* <Analytics />  vercel only. cloudflare web analytics is switched on in the dashboard instead, no code */}
   </StrictMode>,
 )
