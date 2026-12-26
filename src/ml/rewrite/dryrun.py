@@ -101,9 +101,9 @@ def pick(cands, n):
 
 
 ## questions written to a whole forum ("y'all", "you all", "does anyone else...", "who here...") instead of one person
-## (2026-12-26). "anyone" only counts when it's who's being asked (at the start), not "have you ever told anyone?"
+## (2026-12-26, "how many of you..." polls added the same day). "anyone" only counts when it's who's being asked (at the start), not "have you ever told anyone?"
 CROWD_WORDS = re.compile(CROWD_PATTERN, re.IGNORECASE)  # from filters.py, so the api hides the same ones
-CROWD_PROMPT_VERSION = "crowd-v2"
+CROWD_PROMPT_VERSION = "crowd-v3"
 CROWD_PROMPT = """You edit conversation questions for a card game. Each card is read out to ONE person, who answers it.
 
 This question was written to a whole crowd online ("y'all", "you all", "does anyone else...", "has anybody ever...", "who here..."). Rewrite it so it asks one person, changing as little as possible: "y'all" / "you all" -> "you", "Does anyone else..." -> "Do you...", "Has anyone ever..." -> "Have you ever...". Keep the topic, tone and everything else.
@@ -111,7 +111,7 @@ This question was written to a whole crowd online ("y'all", "you all", "does any
 Answer with one of:
 - rewrite: the question works for one person once the crowd words are changed.
 - keep: it already asks the reader; "anyone" is just someone else in the question ("Has anyone ever lied to you?").
-- drop: it only makes sense asked to a crowd or a group (a poll, "how many of you...", or it's aimed at one group like "men, ...").
+- drop: it only makes sense asked to a crowd (a head count that can't be asked of one person), or it's aimed at one group like "men, ...". "How many of you..." questions usually CAN be asked of one person: rewrite them.
 - unsure: you can't tell.
 
 Examples:
@@ -122,7 +122,9 @@ Examples:
 "Has anybody ever slept through a fire alarm?" -> rewrite: "Have you ever slept through a fire alarm?"
 "Who here can whistle with their fingers?" -> rewrite: "Can you whistle with your fingers?"
 "Has anyone ever forgotten your birthday?" -> keep ("anyone" is someone else, it already asks the reader)
-"How many of y'all have been to Japan?" -> drop (a poll of the crowd)
+"How many of y'all have been to Japan?" -> rewrite: "Have you been to Japan?"
+"How many of you are happy?" -> rewrite: "Are you happy?"
+"How many of you here are left-handed? Let's count" -> drop (only works as a poll of the crowd)
 
 Reply with JSON only: {"decision": "rewrite|keep|drop|unsure", "rewrite": "<the new question, only if rewrite, else empty>", "reason": "<one short sentence>"}
 

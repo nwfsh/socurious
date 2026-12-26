@@ -36,7 +36,7 @@ DECKS = {
 ASSUMES = r"^\s*(why (did|do|does|are|were|have|would) you|what made you)\M"
 # questions written to a crowd ("y'all", "does anyone else...", "who here...") are hidden too until the rewriter asks them
 # to one person (crowd_question in src/transform/filters.py, kept in sync). to bring them back: drop the CROWD conditions
-CROWD = r"\m(y['’]?all|you all|all of you|any of you|who here|anyone here|anybody here)\M|^\s*((does|do|has|have|did|is|was|can|would|will) (anyone|anybody)|(anyone|anybody)\M)"
+CROWD = r"\m(y['’]?all|you all|(all|any|many|much|most|some|few|which|who) of (you|ya)|who among you|who here|anyone here|anybody here)\M|^\s*((does|do|has|have|did|is|was|can|would|will) (anyone|anybody)|(anyone|anybody)\M)"
 PLATFORM = r"\m(reddit\w*|subreddits?|r/\w+|redditors?|upvot\w*|downvot\w*|lemmy\w*|lemmings?|fediverse|fedi|piefed|kbin|mbin|mastodon)\M|\mthis (app|sub|site|thread|post|community)\M|\min the comments\M"
 
 def fetch_random_question(

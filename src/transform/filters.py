@@ -66,7 +66,7 @@ def assumes_reader(title: str) -> bool:
 ## "Who here..."). NOT rejected here: the rewriter turns them into ones that ask the reader ("Do you hate X?"), the api
 ## hides them until then. "anyone" only counts when it's who's being asked (at the start), not "have you told anyone?"
 ## kept in sync with CROWD in src/api/repository/question_repo.py
-CROWD_PATTERN = (r"\b(y['’]?all|you all|all of you|any of you|who here|anyone here|anybody here)\b"
+CROWD_PATTERN = (r"\b(y['’]?all|you all|(all|any|many|much|most|some|few|which|who) of (you|ya)|who among you|who here|anyone here|anybody here)\b"
                  r"|^\s*((does|do|has|have|did|is|was|can|would|will) (anyone|anybody)|(anyone|anybody)\b)")
 
 def crowd_question(title: str) -> bool:
