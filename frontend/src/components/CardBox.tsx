@@ -302,10 +302,12 @@ api.enter=(open,done)=>{if(opened())return;const up=k=>1-Math.pow(1-k,3);
  if(open){t=Math.max(t,SHUT);slideTo(IN(),0,up,()=>{done?.();speed=OPEN_SPEED;toggle()})}
  else{t=0;slideTo(IN(),0,up,()=>done?.())}};  // closed: comes up lying in the middle, like the page's first box
 // count cards gone through; once every card has been seen, ask for a new deck
-let seen=0;
-function done(c){order.push(order.shift());c.slot=N-1;c.dx=0;c.fly=0;tell();onProgress(Math.min(seen+1,N),N);if(++seen>=N){seen=0;onDeckEnd()}}
-function next(d=-1){if(!ready())return;const c=order[0];if(calm.matches)done(c);else c.fly=d}
-function prev(){if(!ready())return;seen=Math.max(0,seen-1);onProgress(seen,N);const c=order.pop();order.unshift(c);c.slot=0;if(!calm.matches)c.dx=-270;tell()}
+// ending: the last card's gone, waiting for the next deck. cards are locked till it mounts, so u never flick back
+// through the old deck's first cards (they'd be swapped out from under u when the new deck lands)
+let seen=0,ending=false;
+function done(c){order.push(order.shift());c.slot=N-1;c.dx=0;c.fly=0;tell();onProgress(Math.min(seen+1,N),N);if(++seen>=N){seen=0;ending=true;onDeckEnd()}}
+function next(d=-1){if(!ready()||ending)return;const c=order[0];if(calm.matches)done(c);else c.fly=d}
+function prev(){if(!ready()||ending)return;seen=Math.max(0,seen-1);onProgress(seen,N);const c=order.pop();order.unshift(c);c.slot=0;if(!calm.matches)c.dx=-270;tell()}
 
 let hold=null;
 const down=e=>{if(!e.isPrimary||e.target.closest('.copy,.hide'))return;const c=ready()&&order[0].g.contains(e.target)?order[0]:null,b=lid.g.contains(e.target)||tray.g.contains(e.target);if(!c&&!b)return;

@@ -231,7 +231,8 @@ const playerCount = useRef(players.length)
 playerCount.current = players.length
 const lastSeen = useRef(0)
 // turns go round everyone: on to the next player per card, back one on going back (0 = a new deck, no change)
-function onProgress(seen: number) {
+function onProgress(seen: number, total = 0) {
+  if (total && seen >= total - PREFETCH_AT) prefetchDeck()
   const step = seen - lastSeen.current
   if (seen !== 0 && Math.abs(step) === 1) setTurn(t => (t + step + playerCount.current) % playerCount.current)
   lastSeen.current = seen
@@ -483,9 +484,28 @@ async function loadQuestions(lvl: number | null = level, dk: string | null = dec
   if (q) setQuestions(q)
 }
 
+// the next deck, fetched quietly a few cards before the end (see onProgress), so it's there the moment the last card
+// goes. keyed by level + deck, so a level change in between doesn't hand over the wrong deck
+const PREFETCH_AT = 4  // cards from the end
+const nextDeck = useRef<{ key: string, deck: Promise<Question[] | null> } | null>(null)
+const deckKey = () => `${level}|${deck}`
+function prefetchDeck() {
+  if (nextDeck.current?.key !== deckKey()) nextDeck.current = { key: deckKey(), deck: fetchDeck(level, deck, true) }
+}
+// the last card's gone (CardBox locks the cards till the new deck mounts): use the prefetched deck, minus questions
+// already seen this session (unless that leaves too few, like a small level)
+async function onDeckEnd() {
+  const ready = nextDeck.current?.key === deckKey() ? nextDeck.current.deck : fetchDeck(level, deck, true)
+  nextDeck.current = null
+  const q = await ready
+  if (!q) return loadQuestions()  // shows the "couldn't reach the deck" retry
+  const fresh = q.filter(x => !seen.current.has(x.text))
+  setQuestions(fresh.length >= 6 ? fresh : q)
+}
+
 // slow burn: some questions from each level, each level's easiest first, surface to abyss
-async function fetchSlowBurn(): Promise<Question[] | null> {
-  const parts = await Promise.all(LEVELS.map((_, i) => fetchDeck(i, null)))
+async function fetchSlowBurn(quiet = false): Promise<Question[] | null> {
+  const parts = await Promise.all(LEVELS.map((_, i) => fetchDeck(i, null, quiet)))
   if (parts.some(p => !p)) return null
   const seenIds = new Set<number>()
   return parts.flatMap((p, i) => p!
@@ -495,29 +515,32 @@ async function fetchSlowBurn(): Promise<Question[] | null> {
 }
 
 // a deck for this level or special deck, or null (rate limited / server error, flags set for the page)
-async function fetchDeck(lvl: number | null, dk: string | null): Promise<Question[] | null> {
-  if (dk === 'slow') return fetchSlowBurn()
+// quiet: a prefetch in the background, so no loading / error flags (the deck end falls back to a loud load if it failed)
+async function fetchDeck(lvl: number | null, dk: string | null, quiet = false): Promise<Question[] | null> {
+  if (dk === 'slow') return fetchSlowBurn(quiet)
   // const { min, max } = levelOf(lvl)  // old pretrained-score levels, see LEVELS
-  setLoading(true)
-  setRateLimited(false)
-  setError(false)
+  if (!quiet) {
+    setLoading(true)
+    setRateLimited(false)
+    setError(false)
+  }
   const p = new URLSearchParams(dk
     ? { limit: '16', deck: dk }
     : lvl === null ? { limit: '16' } : { limit: '16', depth: String(lvl) })
     // : { limit: '16', min_intimacy: (min / 100).toFixed(2), max_intimacy: (max / 100).toFixed(2) })
   try {
     const res = await fetch(`${import.meta.env.VITE_API_URL}/questions/random/batch?${p}`)
-    if (res.status === 429) setRateLimited(true)
+    if (res.status === 429) { if (!quiet) setRateLimited(true) }
     else if (!res.ok) throw new Error()
     else {
       const q = await res.json()
-      setLoading(false)
+      if (!quiet) setLoading(false)
       return q
     }
   } catch {
-    setError(true)
+    if (!quiet) setError(true)
   }
-  setLoading(false)
+  if (!quiet) setLoading(false)
   return null
 }
 
@@ -557,7 +580,7 @@ useEffect(() => {
 
 const box = (side?: ReactNode, beside?: ReactNode) => (
     <div className="relative w-full h-full">
-        {texts.length > 0 && <CardBox questions={texts} mobile={!isWide} side={side} beside={beside} onOpenChange={onOpened} onOpeningChange={onOpening} onDeckEnd={() => loadQuestions()} onShow={onShow} onProgress={onProgress} onCopy={copyQuestion} copied={copied} onHide={hideText} canHide={!!adminKey} closeRef={closeBox} swapRef={swapBox} showTitle={showControls} cover={boxTitle === null ? undefined : { title: boxTitle, sub: 'SoCurious', grey: true, sizeWith: COVER_TITLES }} />}
+        {texts.length > 0 && <CardBox questions={texts} mobile={!isWide} side={side} beside={beside} onOpenChange={onOpened} onOpeningChange={onOpening} onDeckEnd={onDeckEnd} onShow={onShow} onProgress={onProgress} onCopy={copyQuestion} copied={copied} onHide={hideText} canHide={!!adminKey} closeRef={closeBox} swapRef={swapBox} showTitle={showControls} cover={boxTitle === null ? undefined : { title: boxTitle, sub: 'SoCurious', grey: true, sizeWith: COVER_TITLES }} />}
         {texts.length === 0 && (
             <div className="absolute inset-0 flex items-center justify-center px-6">
                 <LoadingButton failed={!loading && (error || rateLimited)} rateLimited={rateLimited} onRetry={() => loadQuestions()} />
