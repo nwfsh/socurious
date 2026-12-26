@@ -416,7 +416,7 @@ async function setHidden(id: number, hide: boolean) {
 }
 // the admin "x" on the top card (CardBox onHide): hides that question, the card flips on by itself
 async function hideText(text: string) {
-  const q = questions.find(x => x.text === text)
+  const q = [...questions, ...extra.current].find(x => x.text === text)
   if (!q || !(await setHidden(q.id, true))) return
   setLastHidden({ id: q.id, text: q.text })
   setAdminNote('hidden for good')
@@ -484,24 +484,35 @@ async function loadQuestions(lvl: number | null = level, dk: string | null = dec
   if (q) setQuestions(q)
 }
 
-// the next deck, fetched quietly a few cards before the end (see onProgress), so it's there the moment the last card
-// goes. keyed by level + deck, so a level change in between doesn't hand over the wrong deck
+// the deck never swaps mid-play: a few cards before the end (see onProgress) more questions are fetched quietly and
+// added under the cards not seen yet (CardBox addRef), so it just keeps going with no glitch. keyed by level + deck,
+// so a level change in between doesn't add the wrong questions. extra: the added ones, for finding ids (hide button)
 const PREFETCH_AT = 4  // cards from the end
-const nextDeck = useRef<{ key: string, deck: Promise<Question[] | null> } | null>(null)
+const addCards = useRef<((q: string[]) => void) | null>(null)
+const extra = useRef<Question[]>([])
+const nextDeck = useRef<string | null>(null)  // the key of the fetch in flight
 const deckKey = () => `${level}|${deck}`
+useEffect(() => { extra.current = []; nextDeck.current = null }, [questions])  // a new deck mounted (level change etc.)
 function prefetchDeck() {
-  if (nextDeck.current?.key !== deckKey()) nextDeck.current = { key: deckKey(), deck: fetchDeck(level, deck, true) }
+  const key = deckKey()
+  if (nextDeck.current === key) return
+  nextDeck.current = key
+  fetchDeck(level, deck, true).then(q => {
+    if (nextDeck.current !== key) return  // level changed meanwhile
+    nextDeck.current = null
+    if (!q) return loadQuestions()  // couldn't fetch quietly: a normal load shows the retry
+    // minus questions already seen this session or already in the deck (unless that leaves too few, like a small level)
+    const inDeck = new Set([...questions, ...extra.current].map(x => x.text))
+    const fresh = q.filter(x => !seen.current.has(x.text) && !inDeck.has(x.text))
+    const add = fresh.length >= 6 ? fresh : q.filter(x => !inDeck.has(x.text))
+    if (!add.length) return loadQuestions()  // nothing new left in this level: start a fresh deck
+    extra.current.push(...add)
+    addCards.current?.(add.map(x => x.text))
+  })
 }
-// the last card's gone (CardBox locks the cards till the new deck mounts): use the prefetched deck, minus questions
-// already seen this session (unless that leaves too few, like a small level)
-async function onDeckEnd() {
-  const ready = nextDeck.current?.key === deckKey() ? nextDeck.current.deck : fetchDeck(level, deck, true)
-  nextDeck.current = null
-  const q = await ready
-  if (!q) return loadQuestions()  // shows the "couldn't reach the deck" retry
-  const fresh = q.filter(x => !seen.current.has(x.text))
-  setQuestions(fresh.length >= 6 ? fresh : q)
-}
+// the last card's gone before the extra cards arrived (slow network): CardBox locks the cards, they come up on top
+// as soon as the fetch lands
+function onDeckEnd() { prefetchDeck() }
 
 // slow burn: some questions from each level, each level's easiest first, surface to abyss
 async function fetchSlowBurn(quiet = false): Promise<Question[] | null> {
@@ -580,7 +591,7 @@ useEffect(() => {
 
 const box = (side?: ReactNode, beside?: ReactNode) => (
     <div className="relative w-full h-full">
-        {texts.length > 0 && <CardBox questions={texts} mobile={!isWide} side={side} beside={beside} onOpenChange={onOpened} onOpeningChange={onOpening} onDeckEnd={onDeckEnd} onShow={onShow} onProgress={onProgress} onCopy={copyQuestion} copied={copied} onHide={hideText} canHide={!!adminKey} closeRef={closeBox} swapRef={swapBox} showTitle={showControls} cover={boxTitle === null ? undefined : { title: boxTitle, sub: 'SoCurious', grey: true, sizeWith: COVER_TITLES }} />}
+        {texts.length > 0 && <CardBox questions={texts} mobile={!isWide} side={side} beside={beside} onOpenChange={onOpened} onOpeningChange={onOpening} onDeckEnd={onDeckEnd} addRef={addCards} onShow={onShow} onProgress={onProgress} onCopy={copyQuestion} copied={copied} onHide={hideText} canHide={!!adminKey} closeRef={closeBox} swapRef={swapBox} showTitle={showControls} cover={boxTitle === null ? undefined : { title: boxTitle, sub: 'SoCurious', grey: true, sizeWith: COVER_TITLES }} />}
         {texts.length === 0 && (
             <div className="absolute inset-0 flex items-center justify-center px-6">
                 <LoadingButton failed={!loading && (error || rateLimited)} rateLimited={rateLimited} onRetry={() => loadQuestions()} />

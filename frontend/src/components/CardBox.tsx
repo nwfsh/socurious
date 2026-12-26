@@ -36,7 +36,10 @@ type Props = {
   beside?: ReactNode // shown right next to the cards, same height, reaching to the side panel's right edge
   onOpenChange?: (open: boolean) => void // true once the cards are out and settled, false as soon as they go back
   onOpeningChange?: (opening: boolean) => void // true the moment the box starts opening, false when it starts closing
-  onDeckEnd?: () => void // every card has been gone through once (time for a new deck)
+  onDeckEnd?: () => void // every card has been gone through (the next cards haven't been added yet), cards lock till they are
+  // set to a function that adds more questions under the cards not seen yet, so the deck keeps going without swapping
+  // decks (no glitch at the end). added after the last card's gone, they come straight up on top
+  addRef?: MutableRefObject<((questions: string[]) => void) | null>
   onShow?: (question: string) => void // a card is on top of the open deck (for counting questions in a session)
   onProgress?: (seen: number, total: number) => void // cards gone through in this deck (0 when a deck mounts)
   closeRef?: MutableRefObject<(() => void) | null> // set to a function that puts the cards back (closes the box)
@@ -60,7 +63,7 @@ type Props = {
   canHide?: boolean // show that "x" (only in the admin's browser)
 }
 
-export default function CardBox({ questions, mobile = false, onOpenChange, onOpeningChange, onDeckEnd, onShow, onProgress, closeRef, swapRef, showTitle = false, cover, side, beside, onCopy, copied = false, onHide, canHide = false }: Props) {
+export default function CardBox({ questions, mobile = false, onOpenChange, onOpeningChange, onDeckEnd, onShow, onProgress, closeRef, swapRef, showTitle = false, cover, side, beside, onCopy, copied = false, onHide, canHide = false, addRef }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const wasOpen = useRef(false)
   const report = useRef(onOpenChange)
@@ -82,13 +85,14 @@ export default function CardBox({ questions, mobile = false, onOpenChange, onOpe
   const canHideNow = useRef(canHide)
   canHideNow.current = canHide
   // the running deck's controls, and whether the next deck should open itself (mid-swap)
-  const deck = useRef<{ slideOut: (done: () => void, slow?: boolean) => void, enter: (open: boolean, done?: () => void) => void, setTitle: (v: boolean) => void, setCopied: (v: boolean) => void, setCanHide: (v: boolean) => void } | null>(null)
+  const deck = useRef<{ slideOut: (done: () => void, slow?: boolean) => void, enter: (open: boolean, done?: () => void) => void, setTitle: (v: boolean) => void, setCopied: (v: boolean) => void, setCanHide: (v: boolean) => void, add: (q: string[]) => void } | null>(null)
   const titleOn = useRef(showTitle)
   titleOn.current = showTitle
   const coverNow = useRef(cover)
   coverNow.current = cover
   // mid-swap: the next deck to mount should slide up (and open, or stay closed)
   const pending = useRef<{ open: boolean } | null>(null)
+  if (addRef) addRef.current = q => deck.current?.add(q)
   if (swapRef) swapRef.current = (load, open = true, slow = false) => {
     if (!deck.current) return load(() => {})
     pending.current = { open }
@@ -98,7 +102,7 @@ export default function CardBox({ questions, mobile = false, onOpenChange, onOpe
   useEffect(() => {
     // a new deck (shuffle / finished deck) keeps the box open if it already was; mid-swap it slides up instead.
     // pending is only cleared once the slide is done, so react's dev double mount can't eat it
-    const api = {} as { slideOut: (done: () => void, slow?: boolean) => void, enter: (open: boolean, done?: () => void) => void, setTitle: (v: boolean) => void, setCopied: (v: boolean) => void, setCanHide: (v: boolean) => void }
+    const api = {} as { slideOut: (done: () => void, slow?: boolean) => void, enter: (open: boolean, done?: () => void) => void, setTitle: (v: boolean) => void, setCopied: (v: boolean) => void, setCanHide: (v: boolean) => void, add: (q: string[]) => void }
     const stop = mount(root.current, questions, wasOpen.current && !pending.current, open => {
       wasOpen.current = open
       report.current?.(open)
@@ -143,7 +147,7 @@ const T={slide:[.05,.75],turn:[.8,1.75],lift:[1.8,2.2],aside:[2.2,2.9],out:[2.85
 
 // box and cards drawn smaller than the reference (by height on big screens, a little by width on phones)
 const SMALL=1.3;
-const $=i=>rootEl.querySelector(`[data-id="${i}"]`),svg=rootEl.querySelector('svg'),N=QUESTIONS.length,W=200,H=280; // poker-card proportions (2.5 x 3.5); reference: 206 x 272
+const $=i=>rootEl.querySelector(`[data-id="${i}"]`),svg=rootEl.querySelector('svg'),W=200,H=280;let N=QUESTIONS.length; // poker-card proportions (2.5 x 3.5); reference: 206 x 272
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,k)=>a+(b-a)*k;
 const seg=(t,[a,b])=>{const k=clamp((t-a)/(b-a),0,1);return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2};
@@ -195,7 +199,7 @@ api.setTitle=v=>{print.style.opacity=v?'1':'0'};
 api.setCopied=v=>{for(const c of cards)c.ct.textContent=v?'copied':'copy'};
 let canHide=canHide0;api.setCanHide=v=>{canHide=v;tell()};
 
-const cards=QUESTIONS.map((q,i)=>{const g=el('g',{},stage);
+function makeCard(q,i){const g=el('g',{},stage);
  rect(g,W,H,9,{...fine,fill:'#fff'});rect(g,W-7,H-7,6,{...fine,fill:'none'});
  // "copy" in the bottom right corner (only shown on the top card, see tell); clicking it copies, not flips the card
  const cp=el('g',{class:'copy'},g);el('rect',{x:W/2-60,y:H/2-32,width:52,height:26,fill:'transparent'},cp);
@@ -205,7 +209,8 @@ const cards=QUESTIONS.map((q,i)=>{const g=el('g',{},stage);
  const hx=el('g',{class:'hide'},g);el('rect',{x:W/2-34,y:-H/2+6,width:28,height:28,fill:'transparent'},hx);
  el('path',{d:`M${W/2-25} ${-H/2+15}l10 10M${W/2-15} ${-H/2+15}l-10 10`},hx);
  hx.addEventListener('click',()=>{if(ready()&&order[0].g===g){onHide(q);next()}});
- return {q,i,g,cp,ct,hx,slot:i,dx:0,fly:0,tilt:i?(i%2?1:-1)*(1.6+rnd()*2.4):-2}});
+ return {q,i,g,cp,ct,hx,slot:i,dx:0,fly:0,tilt:i?(i%2?1:-1)*(1.6+rnd()*2.4):-2}}
+const cards=QUESTIONS.map(makeCard);
 let order=[...cards];
 // the cover's title fits the cover; the page wordmark (stamp) runs the full height of the settled cards,
 // top to bottom, like the tagline's block beside them
@@ -219,7 +224,8 @@ if(mobile){fitText(stamp,W*1.45);specks(print,W*1.45+8,90,520,'#fafafa')}else{fi
 specks(lid.top,60,H+16,420,BOX.cover);
  // question text: the site's card text (16px Cantarell, medium, relaxed line height), whatever the drawing scale;
  // long questions shrink until all their lines fit inside the card
- for(const c of cards){const m=el('text',{class:'q'},c.g);let fs=Math.min(16*unit,15),rows;
+ for(const c of cards)letterCard(c)}
+function letterCard(c){{const m=el('text',{class:'q'},c.g);let fs=Math.min(16*unit,15),rows;
   const wrap=()=>{m.setAttribute('font-size',fs.toFixed(2));rows=[];let row='';for(const k of c.q.split(' ')){m.textContent=row?row+' '+k:k;if(row&&m.getComputedTextLength()>W-62){rows.push(row);row=k}else row=m.textContent}rows.push(row)};
   wrap();while(rows.length*fs*1.625>H-56&&fs>7){fs-=.5;wrap()}
   const lh=fs*1.625;m.textContent='';
@@ -305,7 +311,12 @@ api.enter=(open,done)=>{if(opened())return;const up=k=>1-Math.pow(1-k,3);
 // ending: the last card's gone, waiting for the next deck. cards are locked till it mounts, so u never flick back
 // through the old deck's first cards (they'd be swapped out from under u when the new deck lands)
 let seen=0,ending=false;
-function done(c){order.push(order.shift());c.slot=N-1;c.dx=0;c.fly=0;tell();onProgress(Math.min(seen+1,N),N);if(++seen>=N){seen=0;ending=true;onDeckEnd()}}
+function done(c){order.push(order.shift());c.slot=N-1;c.dx=0;c.fly=0;tell();onProgress(Math.min(seen+1,N),N);if(++seen>=N){ending=true;onDeckEnd()}}
+// more cards for the same deck (the page prefetches them a few cards before the end): they go right under the cards not
+// seen yet, so the deck just keeps going. if the last card's already gone (ending), they come up on top and unlock it
+api.add=qs=>{if(!qs.length)return;const fresh=qs.map((q,j)=>makeCard(q,N+j));cards.push(...fresh);
+ const at=ending?0:Math.max(0,N-seen);order.splice(at,0,...fresh);fresh.forEach(c=>{c.slot=order.indexOf(c)});
+ if(lettered)fresh.forEach(letterCard);N=cards.length;key='';ending=false;tell()};
 function next(d=-1){if(!ready()||ending)return;const c=order[0];if(calm.matches)done(c);else c.fly=d}
 function prev(){if(!ready()||ending)return;seen=Math.max(0,seen-1);onProgress(seen,N);const c=order.pop();order.unshift(c);c.slot=0;if(!calm.matches)c.dx=-270;tell()}
 
