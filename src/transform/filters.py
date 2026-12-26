@@ -62,6 +62,16 @@ ASSUMES_PATTERN = r"^\s*(why (did|do|does|are|were|have|would) you\b|what made y
 def assumes_reader(title: str) -> bool:
     return bool(re.search(ASSUMES_PATTERN, title, re.IGNORECASE))
 
+## written to a whole forum instead of one person ("What are y'all having for dinner?", "Does anyone else hate X?",
+## "Who here..."). NOT rejected here: the rewriter turns them into ones that ask the reader ("Do you hate X?"), the api
+## hides them until then. "anyone" only counts when it's who's being asked (at the start), not "have you told anyone?"
+## kept in sync with CROWD in src/api/repository/question_repo.py
+CROWD_PATTERN = (r"\b(y['’]?all|you all|all of you|any of you|who here|anyone here|anybody here)\b"
+                 r"|^\s*((does|do|has|have|did|is|was|can|would|will) (anyone|anybody)|(anyone|anybody)\b)")
+
+def crowd_question(title: str) -> bool:
+    return bool(re.search(CROWD_PATTERN, title, re.IGNORECASE))
+
 def is_ama_format(title: str) -> bool:
     """Reddit AMA posts: 'ama' as a standalone word, often with age/gender flair."""
     return bool(re.search(r'\bama\b', title.lower()))

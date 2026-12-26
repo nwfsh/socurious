@@ -34,6 +34,9 @@ DECKS = {
 # until the rewriter fixes them (assumes_reader in src/transform/filters.py, kept in sync). to bring them back: drop the
 # ASSUMES conditions below
 ASSUMES = r"^\s*(why (did|do|does|are|were|have|would) you|what made you)\M"
+# questions written to a crowd ("y'all", "does anyone else...", "who here...") are hidden too until the rewriter asks them
+# to one person (crowd_question in src/transform/filters.py, kept in sync). to bring them back: drop the CROWD conditions
+CROWD = r"\m(y['’]?all|you all|all of you|any of you|who here|anyone here|anybody here)\M|^\s*((does|do|has|have|did|is|was|can|would|will) (anyone|anybody)|(anyone|anybody)\M)"
 PLATFORM = r"\m(reddit\w*|subreddits?|r/\w+|redditors?|upvot\w*|downvot\w*|lemmy\w*|lemmings?|fediverse|fedi|piefed|kbin|mbin|mastodon)\M|\mthis (app|sub|site|thread|post|community)\M|\min the comments\M"
 
 def fetch_random_question(
@@ -44,8 +47,8 @@ def fetch_random_question(
         ):
     with pool.connection() as conn:
 
-        conditions = ["q.p_general >= %s", "q.p_personal >= %s", "q.text !~* %s", "q.text !~* %s", "q.hidden_at IS NULL"]
-        params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD, PLATFORM, ASSUMES]
+        conditions = ["q.p_general >= %s", "q.p_personal >= %s", "q.text !~* %s", "q.text !~* %s", "q.text !~* %s", "q.hidden_at IS NULL"]
+        params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD, PLATFORM, ASSUMES, CROWD]
 
         if topic:
             # join %s by the number of topics written, eg: placeholders = '%s,%s'
@@ -91,12 +94,12 @@ def fetch_random_questions(
         depth: int | None = None):
     with pool.connection() as conn:
 
-        conditions = ["q.p_general >= %s", "q.p_personal >= %s", "q.text !~* %s", "q.text !~* %s", "q.hidden_at IS NULL"]
-        params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD, PLATFORM, ASSUMES]
+        conditions = ["q.p_general >= %s", "q.p_personal >= %s", "q.text !~* %s", "q.text !~* %s", "q.text !~* %s", "q.hidden_at IS NULL"]
+        params = [SERVE_THRESHOLD, PERSONAL_THRESHOLD, PLATFORM, ASSUMES, CROWD]
         if deck:
             # a special deck replaces the main feed's filters (and ignores intimacy)
-            conditions = ["q.p_general < %s", "q.text ~* %s", "q.text !~* %s", "q.text !~* %s", "q.hidden_at IS NULL"]
-            params = [SERVE_THRESHOLD, DECKS[deck], PLATFORM, ASSUMES]
+            conditions = ["q.p_general < %s", "q.text ~* %s", "q.text !~* %s", "q.text !~* %s", "q.text !~* %s", "q.hidden_at IS NULL"]
+            params = [SERVE_THRESHOLD, DECKS[deck], PLATFORM, ASSUMES, CROWD]
             min_intimacy = max_intimacy = depth = None
 
         if topic:

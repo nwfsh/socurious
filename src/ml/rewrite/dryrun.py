@@ -19,7 +19,7 @@ import requests
 from dotenv import load_dotenv
 
 from src.ml.common import ROOT, read_jsonl, write_jsonl
-from src.transform.filters import PERSONAL_THRESHOLD, SERVE_THRESHOLD, assumes_reader
+from src.transform.filters import CROWD_PATTERN, PERSONAL_THRESHOLD, SERVE_THRESHOLD, assumes_reader
 
 load_dotenv(ROOT / ".env")
 
@@ -102,8 +102,7 @@ def pick(cands, n):
 
 ## questions written to a whole forum ("y'all", "you all", "does anyone else...", "who here...") instead of one person
 ## (2026-12-26). "anyone" only counts when it's who's being asked (at the start), not "have you ever told anyone?"
-CROWD_WORDS = re.compile(r"\b(y['’]?all|you all|all of you|any of you|who here|anyone here|anybody here)\b"
-                         r"|^\s*((does|do|has|have|did|is|was|can|would|will) (anyone|anybody)|(anyone|anybody)\b)", re.IGNORECASE)
+CROWD_WORDS = re.compile(CROWD_PATTERN, re.IGNORECASE)  # from filters.py, so the api hides the same ones
 CROWD_PROMPT_VERSION = "crowd-v2"
 CROWD_PROMPT = """You edit conversation questions for a card game. Each card is read out to ONE person, who answers it.
 
