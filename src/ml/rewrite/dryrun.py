@@ -75,7 +75,8 @@ Question: """
 def candidates():
     """served questions with a gender or orientation word, or a body / experience word that implies one (kind "gender"),
     and ones that take something about the reader for granted, like "Why did you cheat?" (kind "assumes", asked with
-    ASSUME_PROMPT). a question that's both goes as "assumes", since that's what makes it unanswerable for most people"""
+    ASSUME_PROMPT). a question that's both goes as "assumes", since that's what makes it unanswerable for most people.
+    and ones written to a crowd, like "What are y'all having for dinner?" (kind "crowd", CROWD_PROMPT): a card asks one person"""
     with psycopg.connect(os.getenv("DATABASE_URL")) as conn:
         rows = conn.execute("SELECT id, text FROM questions WHERE p_general >= %s AND p_personal >= %s",
                             (SERVE_THRESHOLD, PERSONAL_THRESHOLD)).fetchall()
@@ -83,6 +84,8 @@ def candidates():
     for qid, text in rows:
         if assumes_reader(text):
             out.append({"id": qid, "text": text, "kind": "assumes"})
+        elif CROWD_WORDS.search(text):
+            out.append({"id": qid, "text": text, "kind": "crowd"})
         elif GENDER_WORDS.search(text) or BODY_WORDS.search(text):
             out.append({"id": qid, "text": text, "kind": "gender"})
     return out
@@ -95,6 +98,36 @@ def pick(cands, n):
     other = [c for c in cands if not SEXUAL_WORDS.search(c["text"])]
     k = min(len(sexual), max(n // 3, n - len(other)))
     return rnd.sample(sexual, k) + rnd.sample(other, n - k)
+
+
+## questions written to a whole forum ("y'all", "you all", "does anyone else...", "who here...") instead of one person
+## (2026-12-26). "anyone" only counts when it's who's being asked (at the start), not "have you ever told anyone?"
+CROWD_WORDS = re.compile(r"\b(y['’]?all|you all|all of you|any of you|who here|anyone here|anybody here)\b"
+                         r"|^\s*((does|do|has|have|did|is|was|can|would|will) (anyone|anybody)|(anyone|anybody)\b)", re.IGNORECASE)
+CROWD_PROMPT_VERSION = "crowd-v2"
+CROWD_PROMPT = """You edit conversation questions for a card game. Each card is read out to ONE person, who answers it.
+
+This question was written to a whole crowd online ("y'all", "you all", "does anyone else...", "has anybody ever...", "who here..."). Rewrite it so it asks one person, changing as little as possible: "y'all" / "you all" -> "you", "Does anyone else..." -> "Do you...", "Has anyone ever..." -> "Have you ever...". Keep the topic, tone and everything else.
+
+Answer with one of:
+- rewrite: the question works for one person once the crowd words are changed.
+- keep: it already asks the reader; "anyone" is just someone else in the question ("Has anyone ever lied to you?").
+- drop: it only makes sense asked to a crowd or a group (a poll, "how many of you...", or it's aimed at one group like "men, ...").
+- unsure: you can't tell.
+
+Examples:
+"What are y'all listening to lately?" -> rewrite: "What are you listening to lately?"
+"How do you all deal with stress at work?" -> rewrite: "How do you deal with stress at work?"
+"What do all of you think makes a good friend?" -> rewrite: "What do you think makes a good friend?"
+"Does anyone else hate loud chewing?" -> rewrite: "Do you hate loud chewing?"
+"Has anybody ever slept through a fire alarm?" -> rewrite: "Have you ever slept through a fire alarm?"
+"Who here can whistle with their fingers?" -> rewrite: "Can you whistle with your fingers?"
+"Has anyone ever forgotten your birthday?" -> keep ("anyone" is someone else, it already asks the reader)
+"How many of y'all have been to Japan?" -> drop (a poll of the crowd)
+
+Reply with JSON only: {"decision": "rewrite|keep|drop|unsure", "rewrite": "<the new question, only if rewrite, else empty>", "reason": "<one short sentence>"}
+
+Question: """
 
 
 ## questions that take the reader's life for granted (2026-12-24). examples are written fresh, none from the deck

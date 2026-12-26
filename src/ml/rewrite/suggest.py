@@ -1,5 +1,6 @@
-## rewriter step 1: the local llm suggests keep / rewrite / drop for every served question with a gender word, and every
-## one that takes the reader's life for granted ("Why did you cheat?", its own prompt, ASSUME_PROMPT)
+## rewriter step 1: the local llm suggests keep / rewrite / drop for every served question with a gender word, every
+## one that takes the reader's life for granted ("Why did you cheat?", ASSUME_PROMPT), and every one written to a crowd
+## ("What are y'all having for dinner?", CROWD_PROMPT)
 ## (same candidates and prompts as dryrun.py). nothing goes live: u approve or edit each one in app.py
 ## saves after every question and skips ones already done, so u can stop and rerun it
 ##
@@ -9,7 +10,11 @@
 import argparse
 
 from src.ml.common import ROOT, read_jsonl, append_jsonl
-from src.ml.rewrite.dryrun import DATA_DIR, PROMPT, PROMPT_VERSION, ASSUME_PROMPT, ASSUME_PROMPT_VERSION, candidates, decide
+from src.ml.rewrite.dryrun import (DATA_DIR, PROMPT, PROMPT_VERSION, ASSUME_PROMPT, ASSUME_PROMPT_VERSION, CROWD_PROMPT,
+                                   CROWD_PROMPT_VERSION, candidates, decide)
+
+# which prompt each kind of candidate gets (see candidates() in dryrun.py)
+PROMPTS = {"gender": (PROMPT, PROMPT_VERSION), "assumes": (ASSUME_PROMPT, ASSUME_PROMPT_VERSION), "crowd": (CROWD_PROMPT, CROWD_PROMPT_VERSION)}
 
 SUGGESTIONS_PATH = DATA_DIR / "suggestions.jsonl"
 
@@ -23,9 +28,9 @@ def main():
     todo = [q for q in candidates() if q["id"] not in done]
     print(f"{len(done)} already suggested, {len(todo)} to go with {args.model}")
     for i, q in enumerate(todo, 1):
-        assumes = q["kind"] == "assumes"
-        d = decide(q["text"], args.model, ASSUME_PROMPT if assumes else PROMPT)
-        append_jsonl(SUGGESTIONS_PATH, {**q, **d, "model": args.model, "prompt": ASSUME_PROMPT_VERSION if assumes else PROMPT_VERSION})
+        prompt, version = PROMPTS[q["kind"]]
+        d = decide(q["text"], args.model, prompt)
+        append_jsonl(SUGGESTIONS_PATH, {**q, **d, "model": args.model, "prompt": version})
         print(f"[{i}/{len(todo)}] {q['kind']:7} {d['decision']:7} {q['text'][:80]}")
     print(f"saved to {SUGGESTIONS_PATH.relative_to(ROOT)}")
 

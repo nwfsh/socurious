@@ -55,6 +55,7 @@ st.sidebar.caption("gender ones: keep = assumes nothing about the reader · rewr
                    "but a neutral version asks the same thing · drop = only makes sense for one gender or body")
 st.sidebar.caption("'assumes' ones: keep = almost anyone can answer · rewrite = ask first (\"Have you ever ...? Why?\") · "
                    "drop = only makes sense for very few people")
+st.sidebar.caption("'crowd' ones: rewrite = y'all / does anyone -> you · keep = 'anyone' is just someone else · drop = only works asked to a group (a poll)")
 
 if not suggestions:
     st.warning("no suggestions yet, run `python3 -m src.ml.rewrite.suggest` first")
@@ -70,6 +71,8 @@ s = todo[0]
 st.markdown(f"### {s['text']}")
 if s.get("kind") == "assumes":
     st.caption("takes the reader's life for granted")
+elif s.get("kind") == "crowd":
+    st.caption("written to a crowd (y'all, does anyone else...), a card asks one person")
 st.markdown(f"model says **{s['decision']}**" + (f": *{s['rewrite']}*" if s["rewrite"] else ""))
 st.caption(s["reason"])
 
